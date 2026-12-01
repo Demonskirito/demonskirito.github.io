@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>随笔 on 念云的博客</title>
+        <link>https://demonskirito.github.io/categories/%E9%9A%8F%E7%AC%94/</link>
+        <description>Recent content in 随笔 on 念云的博客</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <copyright>随.</copyright>
+        <lastBuildDate>Tue, 01 Dec 2026 19:32:58 +0800</lastBuildDate><atom:link href="https://demonskirito.github.io/categories/%E9%9A%8F%E7%AC%94/index.xml" rel="self" type="application/rss+xml" /><item>
+        <title>虚弹BLANKFIRE-参赛作品介绍</title>
+        <link>https://demonskirito.github.io/p/%E8%99%9A%E5%BC%B9blankfire-%E5%8F%82%E8%B5%9B%E4%BD%9C%E5%93%81%E4%BB%8B%E7%BB%8D/</link>
+        <pubDate>Tue, 01 Dec 2026 19:32:58 +0800</pubDate>
+        
+        <guid>https://demonskirito.github.io/p/%E8%99%9A%E5%BC%B9blankfire-%E5%8F%82%E8%B5%9B%E4%BD%9C%E5%93%81%E4%BB%8B%E7%BB%8D/</guid>
+        <description>&lt;h1 id=&#34;lifehack虚弹-blankfire一张桌子一把枪一句不能信的话&#34;&gt;【LifeHack】虚弹 BLANKFIRE：一张桌子、一把枪、一句不能信的话
+&lt;/h1&gt;&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;作品链接（Qoder Sites 公开访问，点开即玩）&lt;/strong&gt;：https://blankfire-b0hlotsmwop.qoder.zone&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;一句话&lt;/strong&gt;：一款把「下一发是实弹还是空包弹」变成谎话博弈的网页端原创 3D 博弈游戏——确定性规则引擎、信念搜索 AI、全程序化哥特场景、服务端权威联机与自动化验证，全部由 Qoder 从零建成。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;项目&lt;/th&gt;
+&lt;th&gt;信息&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;参赛赛道&lt;/td&gt;
+&lt;td&gt;LifeHack 生活娱乐&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Qoder 账号&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;01a1fc93-c8de-75be-9345-afda56dce11d&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;作品名称&lt;/td&gt;
+&lt;td&gt;虚弹 / BLANKFIRE&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;对手&lt;/td&gt;
+&lt;td&gt;The Hollow Dealer（空心庄家）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;体验方式&lt;/td&gt;
+&lt;td&gt;浏览器打开即玩，无需下载、无需注册；桌面 / 竖屏 / 横屏均可&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;开发与部署&lt;/td&gt;
+&lt;td&gt;Qoder Desktop + Qoder CLI + Qoder Sites，全流程在 Qoder 内完成&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;代码规模&lt;/td&gt;
+&lt;td&gt;19,742 行 TypeScript；运行时依赖仅 &lt;code&gt;three&lt;/code&gt; 一个包&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;交付状态&lt;/td&gt;
+&lt;td&gt;142 项测试全过、类型检查干净、生产构建 1.3 MB、站点公开、默认干净档&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/GePXeM4zdwJ5y7Vp.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;最新实机主视觉：骷髅庄家、悬浮双手、砖墙房间、哥特铜框 HUD 与程序化牌桌&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;30-秒看懂&#34;&gt;30 秒看懂
+&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;玩什么&lt;/strong&gt;：三局两胜的弹仓博弈。实弹打人会掉血，空包弹打自己可以续枪并拿道具；每小轮第一枪必须先开，之后可以宣告「实弹 / 虚弹」，对方可以质疑或让他开枪。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;不一样在哪&lt;/strong&gt;：核心不是运气，是 &lt;strong&gt;概率 × 诈唬 × 资源 × 对手建模&lt;/strong&gt;。撒谎被拆穿扣 1 血，质疑错了扣 1 血，放弃质疑不惩罚——「被相信的谎」必须有真收益，才有人愿意说谎。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;技术底盘&lt;/strong&gt;：纯 TypeScript 确定性引擎（&lt;code&gt;(seed, counter)&lt;/code&gt; 派生全部随机，无 &lt;code&gt;Math.random()&lt;/code&gt;）+ 公开视图信息防火墙 + 三档信念搜索 AI + 服务端权威联机。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;看得见的工程量&lt;/strong&gt;：庄家头骨经历 &lt;strong&gt;完全重建（43.7 KB 重建方案 + 8 阶段 + 6 类子代理）&lt;/strong&gt;；房间砖墙按 5 个独立 Task 精修；性能做了九阶段异步建场与 shader 预热；平衡跑了 &lt;strong&gt;112,824 局&lt;/strong&gt;模拟。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;可复现的交付&lt;/strong&gt;：140→142 项测试、六视角截图验收、无头 Edge 真实点击、性能实测、桌面与 390×844 / 844×390 双端 QA。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;一自我介绍&#34;&gt;一、自我介绍
+&lt;/h2&gt;&lt;p&gt;我是一名在校学生，独立开发者。使用的 Qoder 账号为 &lt;code&gt;01a1fc93-c8de-75be-9345-afda56dce11d&lt;/code&gt;（开发与部署全程在该账号下完成）。这个项目的起点不是「复刻一个游戏」，而是想验证一件更具体的事：&lt;strong&gt;在没有美术团队、没有模型资产、没有后端框架的条件下，一个人能不能靠 AI 把一个有手感的完整游戏做到公网可玩。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;我给项目定了三条不退让的线：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;全原创&lt;/strong&gt;——改名、改规则、改数值、改美术，不碰任何反编译资源或官方素材；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;全程序化&lt;/strong&gt;——角色、场景、道具、贴图、事件音效在浏览器里用代码生成；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;全交付&lt;/strong&gt;——不是「代码能跑」，而是有测试、有平衡报告、有分阶段验收文档、有线上链接、有人能真的玩三分钟。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;做法是「先造工具，再做作品」：先调研市场上成熟插件与获奖作品的方法论，把它固化成自研 Qoder 插件，再用这些插件反过来开发游戏。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;二你的作品是什么&#34;&gt;二、你的作品是什么
+&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;《虚弹 BLANKFIRE》是给想在碎片时间里来一场「面对面心理战」的玩家做的网页 3D 博弈游戏：打开链接坐下，在一把左轮和七件道具之间，判断对面那个骷髅庄家的话是真是假。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;它解决的不是「没游戏玩」，而是「打开就要下载、注册、等加载、还要看广告」。这里没有账号系统，没有外部资源请求，关掉标签页就走。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;三为什么做&#34;&gt;三、为什么做
+&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;1. 想做「信息差」而不是「反应速度」。&lt;/strong&gt; 多数小游戏拼手速或数值堆积。我更感兴趣的是：当双方看同一张桌子，但只有一个人知道枪里是什么，会发生什么？于是把核心从「开枪」挪到「宣告—质疑」，并让谎话的收益和代价都真实存在。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;2. 想验证「零素材」的天花板。&lt;/strong&gt; 我先把同类网页作品、Three.js 脚手架与插件生态翻了一遍，结论是：玩法机制不受版权保护，&lt;strong&gt;素材、模型、美术与命名才是雷区&lt;/strong&gt;。所以角色、牌桌、砖墙、弹壳、道具全部用 Three.js 几何体与 &lt;code&gt;CanvasTexture&lt;/code&gt; 现场生成；下载的左轮模型只作研究参考，从未进入游戏资产。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;3. 想让公平性可复现，而不是靠感觉。&lt;/strong&gt; 早期版本先手胜率高得离谱。我没有直接「削一削」，而是写同种子配对实验逐项测量，最后发现问题不在诈唬层，而在每小轮固定先手导致优势反复累积。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;4. 想跑通一次真正的完整交付。&lt;/strong&gt; 从玩法原型、分阶段建模、数值平衡、音频、响应式 UI、性能调优，一直做到服务端权威联机与 Qoder Sites 公网发布。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;四怎么用4-步&#34;&gt;四、怎么用（4 步）
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;打开&lt;/strong&gt; &lt;a class=&#34;link&#34; href=&#34;https://blankfire-b0hlotsmwop.qoder.zone&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;https://blankfire-b0hlotsmwop.qoder.zone&lt;/a&gt; → 点 START 进入牌桌（首访默认「干净档」，无血腥表现）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;看懂一轮&lt;/strong&gt;：轮初桌上牌子报一遍「这一轮几发、实弹几发 / 空包弹几发」，之后不再显示计数。已打过的弹留在桌面弹夹里——&lt;strong&gt;黄铜色是实弹，银白色是空包弹&lt;/strong&gt;，靠观察和记忆判断。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;做决策&lt;/strong&gt;：点对面的人打他、点自己的手打自己、点桌角道具直接使用、点桌上宣告牌喊「实弹 / 虚弹」或拍桌质疑。血量用左上记分牌与桌沿筹码表示；右上角是哥特铜框功能按钮。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;打完三局&lt;/strong&gt;：第一局 2 血、第二局 4 血、决胜局 6 血，决胜局血量被闸刀遮住。键盘同样完整：&lt;code&gt;1&lt;/code&gt;/&lt;code&gt;2&lt;/code&gt; 选目标，&lt;code&gt;Q&lt;/code&gt;/&lt;code&gt;W&lt;/code&gt; 宣告，&lt;code&gt;E&lt;/code&gt; 质疑，&lt;code&gt;R&lt;/code&gt; 让步，&lt;code&gt;N&lt;/code&gt; 下一局。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;blockquote&gt;
+&lt;p&gt;只有 3 分钟：开局先打自己那发空包弹拿道具，第二局拿到手锯后专门找机会锯枪管——模拟数据显示手锯是收益最高的道具。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/Uj4Kl9utlnPIblbq.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;举枪、宣告面板与开火反馈&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;五用-qoder-做出来的全过程&#34;&gt;五、用 Qoder 做出来的全过程
+&lt;/h2&gt;&lt;h3 id=&#34;50-十天迭代编年史1121--1130&#34;&gt;5.0 十天迭代编年史（11/21 → 11/30）
+&lt;/h3&gt;&lt;p&gt;这不是一次生成，是 275 轮以上的人机协作与返工。关键节点：&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;日期&lt;/th&gt;
+&lt;th&gt;做了什么&lt;/th&gt;
+&lt;th&gt;留下的证据&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;11/21&lt;/td&gt;
+&lt;td&gt;调研同类仓库与 solver，确定「改名 + 洗素材 + 诈唬层」路线；完成规则引擎、三档 AI、服务端权威联机与 3D 场景首版&lt;/td&gt;
+&lt;td&gt;README、113 项测试、浏览器双端对局&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/22&lt;/td&gt;
+&lt;td&gt;装游戏工坊插件后重做画面：程序化皮肤纹理、挖空眼窝、牙列、七件道具细节；删除五款换脸只留一个对手；把主操作改成&lt;strong&gt;点桌子&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;当轮性能基线（124 draw call / 22,044 三角形）与 QA 截图&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/23–11/24&lt;/td&gt;
+&lt;td&gt;修「枪穿模 / 悬浮 / 偏左」、道具用完悬浮、鼠标点击区重叠、桌子加长后压迫感消失、锯子造成 3 点伤害、放大镜跨回合泄密、第二局卡死、弹药用尽按血量判输赢&lt;/td&gt;
+&lt;td&gt;双摄像头方案、伤害上限修正、规则回归&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/25&lt;/td&gt;
+&lt;td&gt;平衡实验：112,824 局模拟 + 消融 + 同种子配对干预，改「每小轮换先手」；参照天池获奖作品帖 1106576 的工作方法重做道具建模；诊断卡顿并实施第一轮性能改造&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;胜率模拟报告.md&lt;/code&gt;（22 KB）、九阶段预热方案&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/26&lt;/td&gt;
+&lt;td&gt;首屏加载层与 shader 预热落地；AI 动作拆成可读的分步节奏；参考 Sketchfab 恶魔头骨，&lt;strong&gt;分 ≥5 个子代理&lt;/strong&gt;尝试完全重建&lt;/td&gt;
+&lt;td&gt;加载进度层、AI 节奏、失败基线截图&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/27&lt;/td&gt;
+&lt;td&gt;头骨两次重建失败后停手，先写 &lt;strong&gt;43.7 KB 重建方案&lt;/strong&gt;（8 阶段 + 6 类子代理 + 比例冻结），再按阶段 0→1→2→3 逐步验收&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;docs/demon-skull-rebuild.md&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/28&lt;/td&gt;
+&lt;td&gt;头骨接入生产；按 5 个 Task 精修砖墙几何 / 风化 / 配色 / 护墙板 / 工业管线；庄家改造成&lt;strong&gt;空心悬浮维多利亚礼服&lt;/strong&gt;，服装比例经 2.7 / 2.8 / 2.9 三轮重构&lt;/td&gt;
+&lt;td&gt;头骨保护签名 &lt;code&gt;9848ecb5&lt;/code&gt;、六视角截图&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/29&lt;/td&gt;
+&lt;td&gt;双手从「蛋形掌板」重做成&lt;strong&gt;开放骨架骷髅手&lt;/strong&gt;（8 块腕骨 + 外露掌骨 + 三节指骨），姿态经 3.2→3.6→Floating Claw 多轮内扣修正；接入自产 OGG 循环 BGM；白灯改暖色戏剧光；修 AI 举枪双手交叉&lt;/td&gt;
+&lt;td&gt;掌心朝向点积 0.90/0.91、185 draw call / 393,460 三角形&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;11/30&lt;/td&gt;
+&lt;td&gt;哥特铜框按钮替换工具栏式 UI；左上记分牌重做；移除常驻提示与会话日志只留质疑筹码；牌堆由竖直穿插改平放叠牌；默认干净档；Qoder Sites 公开部署 + Edge Function 后端联调&lt;/td&gt;
+&lt;td&gt;142 测试、1.3 MB 构建、公开站点&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;51-先造工具调研市场再自研两款主力插件&#34;&gt;5.1 先造工具：调研市场，再自研两款主力插件
+&lt;/h3&gt;&lt;p&gt;我没有直接让 AI「写个游戏」，而是先拆解市面上成熟插件与获奖作品的做法，再把验证过的经验固化成自己的 Qoder 插件，反过来用于本项目。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;自研插件&lt;/th&gt;
+&lt;th&gt;版本 / 规模&lt;/th&gt;
+&lt;th&gt;解决什么&lt;/th&gt;
+&lt;th&gt;关键设计&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;threejs-game-studio&lt;/strong&gt;（Three.js 网页游戏工坊）&lt;/td&gt;
+&lt;td&gt;0.1.0 / 85 个文件&lt;/td&gt;
+&lt;td&gt;从一句大白话到可玩、可试玩、可发布的全流程&lt;/td&gt;
+&lt;td&gt;9 个技能分工：总调度、玩法系统、AAA 画面、UI 设计、调试剖析、QA 发布，以及 3 个可选生成器；默认走代码几何体美术，不调用付费服务&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;threejs-scene-modeling-forge&lt;/strong&gt;（三维场景建模工坊）&lt;/td&gt;
+&lt;td&gt;1.0.0 / 7 技能 + 2 子代理 + 3 命令&lt;/td&gt;
+&lt;td&gt;把场景从「能跑」打磨到「像、耐看」&lt;/td&gt;
+&lt;td&gt;六条铁律：先写建模契约、许愿式提示词、多场景并行分工、子代理提示词极简、建模与动画分离、人定手感 + 截图验收&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;游戏工坊插件自测覆盖 &lt;strong&gt;30 项确定性检查全部 PASS&lt;/strong&gt;（清单合法性、9 个技能 frontmatter、脚手架 15/15 关键文件、6 个 Python + 1 个 Node 脚本语法、ZIP 规范与 CRC、无凭证泄漏、无恶意外部请求）。建模工坊的方法论来自公开分享的获奖作品《VINCENT · 星光之间》——把别人「试错耗掉的大量 token」一次性固化成可复用协议。&lt;strong&gt;两者独立安装、互不冲突&lt;/strong&gt;：先用游戏工坊搭出能玩的循环，再用建模工坊把场景打磨到「像」。&lt;/p&gt;
+&lt;p&gt;此外还自研并使用了 &lt;strong&gt;game-score-director 0.2.0（游戏配乐导演）&lt;/strong&gt;：把场景翻译成结构化「氛围规格书」，由本地零依赖 MCP 服务合成音乐，生成 A/B/C 候选试听页让人拍板，并写入 &lt;code&gt;audio-manifest.json&lt;/code&gt; 支持快照回退。项目的循环 BGM 就出自这条链路。&lt;/p&gt;
+&lt;p&gt;调研过的外部参考还包括：&lt;code&gt;saltline.games&lt;/code&gt; 的加载与渲染、天池作品帖 1106576 的建模工作方法、Sketchfab 恶魔头骨、一段实况视频（用于校准持枪与道具动作）、真实左轮模型包（仅作研究）、以及一份 HTML/CSS 铜框按钮预览稿。所有参考都只借鉴方法，不复制任何资产。&lt;/p&gt;
+&lt;h3 id=&#34;52-规则引擎与信息防火墙&#34;&gt;5.2 规则引擎与信息防火墙
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;纯 TypeScript 确定性引擎&lt;/strong&gt;：不依赖 DOM、Three.js 或浏览器；所有随机由 &lt;code&gt;(seed, counter)&lt;/code&gt; 派生，状态可复制、可重放、可单测。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;不可变链表日志&lt;/strong&gt;：追加 O(1)，AI 搜索克隆状态时共享历史指针，避免深拷贝开销。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;信息防火墙是硬约束&lt;/strong&gt;：AI、HUD、场景、联机客户端只消费 &lt;code&gt;viewFor()&lt;/code&gt; / &lt;code&gt;publicLog()&lt;/code&gt; / &lt;code&gt;legalActions()&lt;/code&gt;；弹序、种子、逆变器结果只留在服务端 &lt;code&gt;debug&lt;/code&gt; 字段。场景层不判断动作合法性，只把引擎给出的合法动作原样递回。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;测试守着这条线&lt;/strong&gt;：「打乱弹序 → 动作不变」的不变量测试，确保 AI 不是靠偷看变强。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;这意味着它不只是「能联机」，而是 &lt;strong&gt;从结构上防止客户端偷看、篡改和推演私有信息&lt;/strong&gt;。&lt;/p&gt;
+&lt;h3 id=&#34;53-ai-技术含金量不偷看弹序也能下出好棋&#34;&gt;5.3 AI 技术含金量：不偷看弹序也能下出好棋
+&lt;/h3&gt;&lt;p&gt;三档对手不是难度按钮，是三种决策模型：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;莽夫&lt;/strong&gt;：概率阈值策略，只看下一发，不宣告。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;算客&lt;/strong&gt;：信念搜索 + Expectimax，把未知弹序视为不放回抽样，按对手最坏情况评估。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;骗子&lt;/strong&gt;：在搜索基础上引入 Softmax 对手模型，统计玩家历史质疑率，模拟「会犯错、会被试探的真人」。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;工程细节：AI 读的是独立信念模型而非引擎真实状态；记忆化去重 + &lt;strong&gt;20,000 节点预算&lt;/strong&gt; + 超预算启发式回退；血量被闸刀遮住时，对候选血量分别搜索后取平均，而不是假装看得见；同一种子、同一公开局面必须下出同一手。&lt;/p&gt;
+&lt;h3 id=&#34;54-公平性研究用-11-万局实验改掉一条规则&#34;&gt;5.4 公平性研究：用 11 万局实验改掉一条规则
+&lt;/h3&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;环节&lt;/th&gt;
+&lt;th&gt;样本&lt;/th&gt;
+&lt;th&gt;结论&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;快速策略交叉矩阵&lt;/td&gt;
+&lt;td&gt;24,000 局&lt;/td&gt;
+&lt;td&gt;先手 77.48% / 后手 22.52%，差 54.97 个百分点&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;关掉宣告与质疑（消融）&lt;/td&gt;
+&lt;td&gt;400 局 × 2 组&lt;/td&gt;
+&lt;td&gt;先手仍赢 72.75% → &lt;strong&gt;诈唬不是主因&lt;/strong&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;每小轮换先手（消融）&lt;/td&gt;
+&lt;td&gt;400 局 × 2 组&lt;/td&gt;
+&lt;td&gt;先手降到 48.75%，区间包含 50%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;正式规则确认&lt;/td&gt;
+&lt;td&gt;800 局 × 2 组&lt;/td&gt;
+&lt;td&gt;71.75% → &lt;strong&gt;51.38%&lt;/strong&gt;，95% 区间 47.91%–54.82%，先手优势缩小 20.38 个百分点&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;全程累计 &lt;strong&gt;112,824 局&lt;/strong&gt;、0 局未完成，耗时约 65 秒；胜率区间用 Wilson 95%，提升区间用配对差值正态区间，所有随机由种子派生可复现。过程中我明确否决了「后手 +1 血」这种拍脑袋补偿，坚持用消融定位根因。&lt;/p&gt;
+&lt;p&gt;七件道具同样用同种子配对干预（移除道具前后各 3,000 局）量化：手锯 &lt;strong&gt;+15.40 个百分点&lt;/strong&gt;、香烟 &lt;strong&gt;+13.50&lt;/strong&gt;、手铐 &lt;strong&gt;+6.47&lt;/strong&gt;；而放大镜、啤酒、逆变器「拿到后使用率高、对胜率却无稳定正贡献」——这类道具价值取决于后续决策，不是拿到就赢。这也决定了我不做「道具越强越好」的堆数值路线。完整数据在 &lt;code&gt;胜率模拟报告.md&lt;/code&gt;。&lt;/p&gt;
+&lt;h3 id=&#34;55-建模含金量从稻草人到-the-hollow-dealer&#34;&gt;5.5 建模含金量：从「稻草人」到 The Hollow Dealer
+&lt;/h3&gt;&lt;p&gt;这是投入最大、返工最多的一块，也是最能体现过程的一块。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;第一次重做（11/22，该版本后续已被完全重建替换，此处仅记录迭代路径）&lt;/strong&gt;：删掉五款换脸，只留一个对手，把细节堆到他身上——现场绘制的色斑 / 毛孔 / 血管贴图兼作 bumpMap、挖空眼窝、缺三颗的牙列、四指两节的手、湿三件套。&lt;code&gt;merged()&lt;/code&gt; 把同类几何按位姿合并成单网格，一排牙、十段手指、锯齿、铆钉、链条各只占一次 draw call。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;完全重建（11/26–11/28）&lt;/strong&gt;：参考图 + 完整 Sketchfab 模型，先分 ≥5 个子代理尝试，两次结果都被我否掉（「比原来还拉」「浪费了那么多 token」）。于是&lt;strong&gt;停止盲目派单，先写 43.7 KB 的 &lt;code&gt;demon-skull-rebuild.md&lt;/code&gt;&lt;/strong&gt;：冻结坐标系与比例、把「完全重建」定义清楚、列出各部位规格、8 个实施阶段、6 类子代理（参考测量员 / 颅骨眼鼻 / 口腔上下颌 / 独立牙列 / 角与背面 / 独立视觉验收），每阶段必须人工确认才进入下一阶段。&lt;/p&gt;
+&lt;p&gt;最终交付的头骨：&lt;strong&gt;连续颅骨 + 后脑 + U 形下颌、厚重眉弓、真实眼窝凹陷、倒三角鼻腔与鼻中隔、22 颗独立牙齿按 U 形牙弓排列（门齿 / 犬齿 / 前磨牙 / 磨牙各自成形，牙根嵌入牙槽）、两根短上角 + 两根长侧角（沿曲线变化的截面网格，不用直圆锥）&lt;/strong&gt;。接入生产后头骨被&lt;strong&gt;冻结保护&lt;/strong&gt;：签名 &lt;code&gt;9848ecb5&lt;/code&gt;、Transform &lt;code&gt;(0, 1.32, 0.024)&lt;/code&gt; / &lt;code&gt;(0.07, 0, 0)&lt;/code&gt; / &lt;code&gt;scale 1.18&lt;/code&gt;，任何后续服装改动都不许碰它。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;半身与房间（11/28）&lt;/strong&gt;：把角色重定义为「独立头骨 + 空心悬浮维多利亚礼服 + 两只独立悬浮骷髅手」，禁止胸腔、肋骨、腿与人体填充。服装经历 2.7 / 2.8 / 2.9 三轮主体比例重构（肩宽 0.476 m、宽肩厚胸倒梯形、自然翻领、双排铜扣、24 节链条与怀表），修掉「衣服像透视」「肩部像蝙蝠翅膀」「穿模到桌子」。房间按 5 个独立 Task 精修：砖块真实几何起伏与倒角、区域化风化与积灰、低饱和旧砖红配色、实体护墙板与木纹、工业管线接头 / 法兰 / 螺栓 / 锈蚀。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;双手（11/29）&lt;/strong&gt;：删掉那块光滑「白蛋」掌板（它是不像骷髅手的根因），改成 &lt;strong&gt;8 块双排腕骨 + 大 / 小鱼际 + 扇形外露掌骨 + 细骨干两端膨大关节球&lt;/strong&gt;，四指各三节、拇指两节，带爪尖。姿态从 3.2 到 3.6 到 Floating Claw 反复纠正「外扣 / 内扣」「左右互换」「掌心朝向」「举手姿势」，最终实测掌心朝玩家方向点积 &lt;strong&gt;0.900 / 0.906&lt;/strong&gt;、指尖朝上 0.997、悬浮幅度 3–8 mm，持枪总朝向补偿误差 ≈0°。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/zQSUXc190zTs5mZc.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;头骨正面特写：眉弓、眼窝、鼻腔与 22 颗独立牙齿&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/rbe2TjUl9qhMYeZP.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;悬浮骷髅手细节：腕骨簇、外露掌骨、三节指骨与关节球&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;每一轮都要求&lt;strong&gt;六视角截图验收&lt;/strong&gt;（正面 / 侧面 / 45° / 俯视 / 双手近景 / 实机全局），并同步记录 draw call、三角形数、几何与纹理计数；模型细节堆到 &lt;strong&gt;185 draw calls / 393,460 三角形&lt;/strong&gt;时仍与性能基线持平，牌桌近景实测 &lt;strong&gt;143 draw calls / 279,314 三角形&lt;/strong&gt;，Edge 浏览器零运行错误。&lt;/p&gt;
+&lt;h3 id=&#34;56-ui反复调整直到有氛围和好用同时成立&#34;&gt;5.6 UI：反复调整，直到「有氛围」和「好用」同时成立
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;主路径是点桌子，不是一排按钮&lt;/strong&gt;：点对面、点自己的手、点桌角道具、点宣告牌。桌子加大后误点变多，于是把命中区扩到躯干 + 头 + 整摞筹码并做鼠标分区，去掉早期那套菱形框与引导线，让判定靠场景本身而不是叠加的准星。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;视角&lt;/strong&gt;：高俯瞰会让游戏像策略工作台、压迫感消失。改为状态驱动双机位——玩家决策约 &lt;strong&gt;25°&lt;/strong&gt;、对手回合与宣告质疑约 &lt;strong&gt;19°&lt;/strong&gt; 并缓慢推近；19° 下点牌变难，又把牌改成弹出选项。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;哥特铜框 UI（11/30）&lt;/strong&gt;：用户先给了一份 HTML/CSS 预览稿，确认方案后才允许在局内实施。按钮用原生 &lt;code&gt;&amp;lt;button&amp;gt;&lt;/code&gt; + 内联 SVG 图标 + CSS 渐变做旧铜包边、深棕木底，&lt;code&gt;::before/::after&lt;/code&gt; 画金线与四角铆钉，&lt;code&gt;box-shadow&lt;/code&gt; 做内凹浮雕；同时删掉莽夫 / 骗子 / 算客 / 带血四个按钮，把剩下的做大。左上记分牌重做后，进一步&lt;strong&gt;移除所有常驻提示与右侧会话日志&lt;/strong&gt;，只保留质疑筹码的纯菱形图标与红光 / 灰化状态。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;响应式与无障碍&lt;/strong&gt;：桌面、390×844 竖屏、844×390 横屏三档实测；&lt;code&gt;prefers-reduced-motion&lt;/code&gt; 关闭闪烁与呼吸动画；按钮默认不显形但一直在 DOM 里，Tab 聚焦才出现，读屏可读完整个 HUD；WebGL 起不来自动退成 &lt;code&gt;NoScene&lt;/code&gt;，界面写明「3D 没起来」，键盘照样打完整场。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/4pkFjXJ0QLiq2ak3.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;390×844 竖屏：宣告 / 质疑面板与响应式布局&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/WhAvFKmnEIEfskvD.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;质疑筹码状态与牌桌近景&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;57-加载缓冲与性能不是加个进度条是重构首帧路径&#34;&gt;5.7 加载缓冲与性能：不是加个进度条，是重构首帧路径
+&lt;/h3&gt;&lt;p&gt;用户试玩反馈「有点卡卡的」，并问要不要像 saltline 那样做预加载。深度诊断后的结论是：&lt;strong&gt;单纯预加载治不了根因&lt;/strong&gt;，真正的问题是首次使用道具时的 shader 编译长任务，以及连续对局 GPU 资源累积。于是做了两轮：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;运行时资源回收与对象复用&lt;/strong&gt;：几何体、材质、纹理三级缓存；静态网格按材质合批；道具 / 弹壳 / 遮盖牌对象池；共享资源释放保护，避免误删复用资源。验收标准是连续三局后 GPU 几何与纹理计数稳定、不再近似翻倍。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;九阶段异步建场 + 完整 shader 预热&lt;/strong&gt;：逐阶段让出主线程，&lt;code&gt;compileAsync&lt;/code&gt; 预热七件道具的基础态、用后残骸态、动作辅助物与特效；首屏改为静态加载层（「正在布置牌桌」→「准备烟雾与痕迹」），&lt;strong&gt;场景准备完成后才显示菜单&lt;/strong&gt;，不再是「先进菜单、背景空白」。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;生产构建实测：JS &lt;strong&gt;935.90 kB / gzip 264.48 kB&lt;/strong&gt;、CSS &lt;strong&gt;35.06 kB / gzip 9.14 kB&lt;/strong&gt;、本地 BGM 302 kB，总计 1.3 MB，无 sourcemap、无外部 CDN 请求。&lt;/p&gt;
+&lt;h3 id=&#34;58-音频与氛围&#34;&gt;5.8 音频与氛围
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;程序化事件音效&lt;/strong&gt;：弹巢棘轮、击锤、实弹 / 空包弹（不同延迟与音色）、受伤、质疑、道具、胜负等 10 类，由振荡器与噪声即时合成，跟随游戏日志事件而不是只跟随按钮。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;动态张力层&lt;/strong&gt;：低频底噪 46 / 57.5 Hz 双失谐正弦 + 带通电流声；血量越低心跳间隔从约 1.15 s 缩到 0.45 s；滴水声 1.2–3.6 s 随机间隔；实弹击发前把氛围压到 5%、枪响后 0.5 s 恢复，形成「房间屏住呼吸」。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;BGM&lt;/strong&gt;：用自研配乐导演插件生成 &lt;code&gt;dark-room-standoff-loop.ogg&lt;/code&gt;，进入对局循环播放、回菜单淡出停止；音乐、音效、心跳、滴水共用一个静音开关，回菜单 / 离场 / 重开会清理音源和定时器避免叠音。&lt;/li&gt;
+&lt;li&gt;白灯改暖色戏剧光、移除朦胧遮罩后，画面与声音统一到同一套压抑的房间叙事里。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;59-联机安全与云端部署&#34;&gt;5.9 联机、安全与云端部署
+&lt;/h3&gt;&lt;p&gt;本地版本是完整的&lt;strong&gt;服务端权威房间&lt;/strong&gt;：客户端只提交动作，不自行推演规则；HTTP 轮询零运行时依赖；5 位去混淆房间码（去掉 I/O/1/0）；16 字节随机 token 认座，不信任客户端自述身份；请求体限制、动作白名单、限流、协议版本校验；90 秒不上线判负、30 分钟闲置回收；&lt;strong&gt;服务端不下发种子与弹序&lt;/strong&gt;；支持断线重试与凭证失效处理。已用两个真实入口（浏览器 + 纯 HTTP 脚本客户端）打完三局两胜，快照里翻不出弹序与种子，替对面落手会被拒成 &lt;code&gt;illegal&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;Qoder Sites 只托管静态页与 Edge Function，不能跑常驻进程，于是把房间逻辑迁到 &lt;code&gt;functions/&lt;/code&gt;，状态从内存表迁到平台数据库 &lt;code&gt;bf_rooms&lt;/code&gt;。上线实测发现函数用官方 anonymous adapter 读写被 &lt;code&gt;permission denied&lt;/code&gt;；平台明确拒绝放宽授权，正确修法是改用平台注入的 &lt;code&gt;createDatabaseClient()&lt;/code&gt; SDK（SDK 没有 delete，删除只能写墓碑行：payload 置空 + &lt;code&gt;expires_at&lt;/code&gt; 提前），规则引擎与 &lt;code&gt;engine/&lt;/code&gt; 完全不用动。改完 &lt;strong&gt;142 项测试全过、typecheck 干净&lt;/strong&gt;并重新发布。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;如实说明：提交前云端 Edge Function 仍在联调（遇到 &lt;code&gt;createSiteContext&lt;/code&gt; 读走请求体、平台上下文 500 等问题），&lt;strong&gt;公开站点当前以单人对局为主要体验&lt;/strong&gt;；服务端权威联机的完整性与协议测试以本地双端对局为准，不宣称「已上线运营」。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;510-验收体系不靠-ai-自己说好看&#34;&gt;5.10 验收体系：不靠 AI 自己说「好看」
+&lt;/h3&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;手段&lt;/th&gt;
+&lt;th&gt;具体做法&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;真实浏览器试玩&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;playwright-core&lt;/code&gt; + 无头 Edge，对本地 Vite 服务派发真实 &lt;code&gt;page.mouse.click()&lt;/code&gt;，走玩家手指同一条码路&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;隐藏 webview 的坑&lt;/td&gt;
+&lt;td&gt;内置预览无 viewport、截图黑屏、rAF 不触发；改用 &lt;code&gt;evaluate_script&lt;/code&gt; + 手动 &lt;code&gt;frameOnce()&lt;/code&gt; 推帧，并把实体世界坐标投影成 clientX/Y 派发 pointer 事件&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;看见画面&lt;/td&gt;
+&lt;td&gt;把 WebGL canvas &lt;code&gt;drawImage&lt;/code&gt; 到离屏 2D canvas 采样 &lt;code&gt;getImageData&lt;/code&gt; 测亮度，或导出 JPEG 落盘逐张查看&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;量化性能&lt;/td&gt;
+&lt;td&gt;记录传输体积、draw call、三角形、几何 / 纹理计数、帧时与浏览器错误；连续三局资源稳定性复测&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;建模验收&lt;/td&gt;
+&lt;td&gt;每阶段六视角截图 + 保护签名断言 + 净空 / 穿插检测，人工确认后才进入下一阶段&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;工程门禁&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;tsc --noEmit&lt;/code&gt;、&lt;code&gt;node --test --experimental-strip-types&lt;/code&gt;（142 用例）、&lt;code&gt;vite build&lt;/code&gt;、真实输入端到端对局&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;文档沉淀&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;README.md&lt;/code&gt;、&lt;code&gt;游戏规则与道具.md&lt;/code&gt;、&lt;code&gt;胜率模拟报告.md&lt;/code&gt;（22 KB）、&lt;code&gt;demon-skull-rebuild.md&lt;/code&gt;（43.7 KB）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;511-哪些交给-qoder哪些是我自己拍板&#34;&gt;5.11 哪些交给 Qoder，哪些是我自己拍板
+&lt;/h3&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;环节&lt;/th&gt;
+&lt;th&gt;交给 Qoder&lt;/th&gt;
+&lt;th&gt;我改了什么 / 怎么否掉的&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;工具链&lt;/td&gt;
+&lt;td&gt;生成插件骨架、脚手架、技能定义与自测脚本&lt;/td&gt;
+&lt;td&gt;定下「调研市场 → 固化方法论 → 再用于项目」的顺序，以及 30 项自测门禁&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;规则与 AI&lt;/td&gt;
+&lt;td&gt;实现三局两胜、宣告—质疑、七道具、三档 AI&lt;/td&gt;
+&lt;td&gt;逐条审规则；否决 +1 血补偿；要求用消融而非拍脑袋找平衡根因&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;建模&lt;/td&gt;
+&lt;td&gt;按契约生成几何、贴图、灯光与动画&lt;/td&gt;
+&lt;td&gt;两次否掉头骨重建结果，要求「先写方案再分阶段」；冻结头骨签名；逐轮纠正手的内扣 / 外扣与左右手&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;UI&lt;/td&gt;
+&lt;td&gt;生成 HUD、响应式与铜框按钮实现&lt;/td&gt;
+&lt;td&gt;先要预览稿再批准实施；删掉四个按钮；移除全部常驻提示与日志噪音&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;性能&lt;/td&gt;
+&lt;td&gt;实现九阶段预热、资源回收与探针脚本&lt;/td&gt;
+&lt;td&gt;诊断出「预加载不是根因」，要求实测连续三局 GPU 计数而非只看首帧&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;音频&lt;/td&gt;
+&lt;td&gt;合成事件音效、接入 OGG&lt;/td&gt;
+&lt;td&gt;要求保留必要反馈音，只删过时的持续嗡鸣；统一静音开关&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;云端&lt;/td&gt;
+&lt;td&gt;Edge Function、数据库表迁移与部署&lt;/td&gt;
+&lt;td&gt;拒绝放宽授权，指定改用平台注入 SDK；要求线上实测建房 → 进房 → 开一枪&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;六作品截图全部为-11-2911-30-最新实机&#34;&gt;六、作品截图（全部为 11-29～11-30 最新实机）
+&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;牌桌全景&lt;/strong&gt;：骷髅庄家、独立悬浮双手、砖墙与护墙板房间、暖色戏剧光、哥特铜框 HUD、双弹夹与七件道具&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/GePXeM4zdwJ5y7Vp.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;牌桌全景&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;举枪 / 宣告 / 开火反馈&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/Uj4Kl9utlnPIblbq.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;举枪与宣告&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;390×844 竖屏适配&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/4pkFjXJ0QLiq2ak3.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;竖屏布局&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;头骨正面特写&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/zQSUXc190zTs5mZc.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;头骨&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;悬浮骷髅手骨骼细节&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/rbe2TjUl9qhMYeZP.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;双手&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;弹夹、牌堆与道具近景&lt;/strong&gt;（牌堆由竖直穿插修正为平放叠牌）&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/EHc6Qi5x2BRIMWEZ.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;道具近景&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;七已知边界与取舍&#34;&gt;七、已知边界与取舍
+&lt;/h2&gt;&lt;p&gt;诚实说明，不做过度承诺：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;云端联机&lt;/strong&gt;：本地服务端权威房间已完整跑通；公开站点的 Edge Function 后端在提交前仍在联调，线上以单人对局为主。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;素材口径&lt;/strong&gt;：角色、场景、道具、贴图与事件音效全部程序化生成；BGM 是本项目用自研配乐导演插件产出的本地 OGG，不是外部商业素材。没有引入任何第三方模型、图片或在线素材服务。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;美术取向&lt;/strong&gt;：是「读得懂、有雕塑感」的程序化几何，不是照片级 GLB 拟真——这是零外部素材硬约束下的主动取舍。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;联机协议&lt;/strong&gt;：HTTP 轮询而非 WebSocket，换来零依赖与一行命令起服，代价是一次轮询间隔的操作延迟。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;表现强度&lt;/strong&gt;：默认干净档，无血腥；标题屏可切带血档，切换只影响表现、不影响规则判定。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;尾声&#34;&gt;尾声
+&lt;/h2&gt;&lt;p&gt;从一张空桌子到现在的牌桌，中间是十天里上百次「你真的玩过吗」「这枪穿模了」「为什么又做成这样」的往返。它最后留下的不是一堆功能，而是一套能自证的东西：有 11 万局模拟撑着的公平性、有不偷看弹序的 AI、有 43.7 KB 重建方案管着的建模流程、有 142 项测试守着的工程闭环。&lt;/p&gt;
+&lt;p&gt;如果你愿意，现在就点开链接，坐下试试看——&lt;strong&gt;下一发，你敢说它是实弹吗？&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;👉 &lt;a class=&#34;link&#34; href=&#34;https://blankfire-b0hlotsmwop.qoder.zone&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;https://blankfire-b0hlotsmwop.qoder.zone&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;!--
+发布到天池论坛前请检查：
+1. 7 张图已全部上传到天池自有图床（static.tianchi.aliyun.com），文档内是可直接渲染的公网链接，整篇复制进发帖编辑器即可，不需要再逐张上传。
+2. Qoder 账号（01a1fc93-c8de-75be-9345-afda56dce11d）已写入参赛信息表与自我介绍；发帖标题请同样使用「【LifeHack】虚弹 BLANKFIRE：一张桌子、一把枪、一句不能信的话」。
+3. 站点链接已验证公开可访问；若云端联机在提交前调通，请同步更新 5.9 与第七节第 1 条。
+4. 特别提示：参赛成员需在初赛截止前完成天池实名认证与阿里云大学生认证，否则取消获奖资格。
+--&gt;
+</description>
+        </item>
+        
+    </channel>
+</rss>

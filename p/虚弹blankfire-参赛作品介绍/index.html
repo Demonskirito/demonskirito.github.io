@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="作品介绍，记录十天的three.js研究+agent如何优化低性能模型">
+<title>虚弹BLANKFIRE-参赛作品介绍</title>
+
+<link rel='canonical' href='https://demonskirito.github.io/p/%E8%99%9A%E5%BC%B9blankfire-%E5%8F%82%E8%B5%9B%E4%BD%9C%E5%93%81%E4%BB%8B%E7%BB%8D/'>
+
+<link rel="stylesheet" href="/scss/style.min.0304c6baf04e01a8fe70693791cb744d56a3578a3120a8796cefc66825aa39c7.css"><meta property='og:title' content="虚弹BLANKFIRE-参赛作品介绍">
+<meta property='og:description' content="作品介绍，记录十天的three.js研究+agent如何优化低性能模型">
+<meta property='og:url' content='https://demonskirito.github.io/p/%E8%99%9A%E5%BC%B9blankfire-%E5%8F%82%E8%B5%9B%E4%BD%9C%E5%93%81%E4%BB%8B%E7%BB%8D/'>
+<meta property='og:site_name' content='念云的博客'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='three.js' /><meta property='article:tag' content='agent' /><meta property='article:published_time' content='2026-12-01T19:32:58&#43;08:00'/><meta property='article:modified_time' content='2026-12-01T19:35:39&#43;08:00'/>
+<meta name="twitter:title" content="虚弹BLANKFIRE-参赛作品介绍">
+<meta name="twitter:description" content="作品介绍，记录十天的three.js研究+agent如何优化低性能模型">
+  
+
+
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="Toggle Menu">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        
+            
+            <figure class="site-avatar">
+                <a href="/">
+                
+                    
+                    
+                    
+                        
+                        <img src="/img/avatar_hu512d5369da382453356d0e68539a8fce_82572_300x0_resize_q75_box.jpg" width="300"
+                            height="300" class="site-logo" loading="lazy" alt="Avatar">
+                    
+                
+                </a>
+                
+                    <span class="emoji">🍥</span>
+                
+            </figure>
+            
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">念云的博客</a></h1>
+            <h2 class="site-description">随.</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='https://space.bilibili.com/268011948'
+                        target="_blank"
+                        title="bilibili"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734250799343" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5636" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><path d="M306.005333 117.632L444.330667 256h135.296l138.368-138.325333a42.666667 42.666667 0 0 1 60.373333 60.373333L700.330667 256H789.333333A149.333333 149.333333 0 0 1 938.666667 405.333333v341.333334a149.333333 149.333333 0 0 1-149.333334 149.333333h-554.666666A149.333333 149.333333 0 0 1 85.333333 746.666667v-341.333334A149.333333 149.333333 0 0 1 234.666667 256h88.96L245.632 177.962667a42.666667 42.666667 0 0 1 60.373333-60.373334zM789.333333 341.333333h-554.666666a64 64 0 0 0-63.701334 57.856L170.666667 405.333333v341.333334a64 64 0 0 0 57.856 63.701333L234.666667 810.666667h554.666666a64 64 0 0 0 63.701334-57.856L853.333333 746.666667v-341.333334A64 64 0 0 0 789.333333 341.333333zM341.333333 469.333333a42.666667 42.666667 0 0 1 42.666667 42.666667v85.333333a42.666667 42.666667 0 0 1-85.333333 0v-85.333333a42.666667 42.666667 0 0 1 42.666666-42.666667z m341.333334 0a42.666667 42.666667 0 0 1 42.666666 42.666667v85.333333a42.666667 42.666667 0 0 1-85.333333 0v-85.333333a42.666667 42.666667 0 0 1 42.666667-42.666667z" p-id="5637" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='mailto:wh2919907118@gamil.com'
+                        target="_blank"
+                        title="Email"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734250776188" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4517" width="24" height="24" xmlns:xlink="http://www.w3.org/1999/xlink"><path d="M926.47619 355.644952V780.190476a73.142857 73.142857 0 0 1-73.142857 73.142857H170.666667a73.142857 73.142857 0 0 1-73.142857-73.142857V355.644952l73.142857 62.000762V780.190476h682.666666V417.645714l73.142857-62.000762zM853.333333 170.666667a74.044952 74.044952 0 0 1 26.087619 4.778666 72.704 72.704 0 0 1 30.622477 22.186667 73.508571 73.508571 0 0 1 10.678857 17.67619c3.169524 7.509333 5.12 15.652571 5.607619 24.210286L926.47619 243.809524v24.380952L559.469714 581.241905a73.142857 73.142857 0 0 1-91.306666 2.901333l-3.632762-2.925714L97.52381 268.190476v-24.380952a72.899048 72.899048 0 0 1 40.155428-65.292191A72.97219 72.97219 0 0 1 170.666667 170.666667h682.666666z m-10.971428 73.142857H181.638095L512 525.58019 842.361905 243.809524z" p-id="4518" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/Demonskirito'
+                        target="_blank"
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734254173120" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6663" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><path d="M682.215454 981.446137c-25.532318 0-42.553863-17.021545-42.553864-42.553864v-165.960067c4.255386-34.043091-8.510773-59.575409-29.787704-80.852341-12.766159-12.766159-17.021545-29.787704-8.510773-42.553864 4.255386-17.021545 21.276932-25.532318 34.043091-29.787704 123.406204-12.766159 238.301635-55.320023 238.301635-255.323181 0-46.80925-17.021545-93.6185-51.064636-131.916976-12.766159-12.766159-12.766159-29.787704-8.510772-42.553864 12.766159-34.043091 12.766159-68.086182 4.255386-102.129272-21.276932 4.255386-55.320023 17.021545-110.640045 55.320022-8.510773 8.510773-21.276932 8.510773-34.043091 4.255387-89.363113-25.532318-187.236999-25.532318-276.600112 0-12.766159 4.255386-25.532318 4.255386-38.298477-4.255387C307.741455 104.836549 269.442978 92.07039 248.166047 87.815004c-8.510773 34.043091-8.510773 68.086182 4.255386 102.129272 4.255386 17.021545 4.255386 34.043091-8.510773 42.553864-34.043091 38.298477-51.064636 85.107727-51.064636 131.916976 0 200.003158 114.895431 242.557022 238.301635 255.323181 17.021545 0 29.787704 12.766159 34.043091 29.787704 4.255386 17.021545 0 34.043091-8.510773 42.553864-21.276932 21.276932-29.787704 46.80925-29.787704 76.596954v165.960068c0 25.532318-17.021545 42.553863-42.553863 42.553863s-42.553863-17.021545-42.553864-42.553863v-72.341568c-127.66159 21.276932-182.981613-51.064636-221.28009-97.873886-17.021545-21.276932-29.787704-38.298477-46.80925-42.553864-21.276932-4.255386-38.298477-29.787704-29.787704-51.064636 4.255386-21.276932 29.787704-38.298477 51.064636-29.787704 42.553863 12.766159 68.086182 42.553863 93.6185 72.341568 34.043091 46.80925 63.830795 80.852341 153.193908 63.830795v-4.255386c0-25.532318 4.255386-55.320023 12.766159-76.596955-119.150818-25.532318-246.812408-102.129272-246.812408-327.664748 0-63.830795 21.276932-123.406204 59.575409-170.215454-17.021545-59.575409-12.766159-114.895431 12.766159-170.215454 4.255386-12.766159 12.766159-21.276932 25.532318-25.532318 17.021545-4.255386 72.341568-12.766159 187.236999 59.575409 93.6185-21.276932 191.492386-21.276932 280.855499 0 110.640045-72.341568 170.215454-63.830795 187.236999-59.575409 12.766159 4.255386 21.276932 12.766159 25.532319 25.532318 21.276932 55.320023 25.532318 110.640045 12.766159 165.960067 38.298477 46.80925 59.575409 106.384659 59.575408 170.215454 0 242.557022-144.683136 306.387817-246.812408 331.920135 8.510773 25.532318 12.766159 55.320023 12.766159 80.852341V938.892273c0 25.532318-17.021545 42.553863-42.553863 42.553864z" p-id="6664" data-spm-anchor-id="a313x.search_index.0.i18.69403a81V9IOnp" class="selected" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://twitter.com'
+                        target="_blank"
+                        title="Twitter"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734254218488" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7714" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><path d="M928 254.3c-30.6 13.2-63.9 22.7-98.2 26.4 35.4-21.1 62.3-54.4 75-94-32.7 19.5-69.7 33.8-108.2 41.2C765.4 194.6 721.1 174 672 174c-94.5 0-170.5 76.6-170.5 170.6 0 13.2 1.6 26.4 4.2 39.1-141.5-7.4-267.7-75-351.6-178.5-14.8 25.4-23.2 54.4-23.2 86.1 0 59.2 30.1 111.4 76 142.1-28-1.1-54.4-9-77.1-21.7v2.1c0 82.9 58.6 151.6 136.7 167.4-14.3 3.7-29.6 5.8-44.9 5.8-11.1 0-21.6-1.1-32.2-2.6C211 652 273.9 701.1 348.8 702.7c-58.6 45.9-132 72.9-211.7 72.9-14.3 0-27.5-0.5-41.2-2.1C171.5 822 261.2 850 357.8 850 671.4 850 843 590.2 843 364.7c0-7.4 0-14.8-0.5-22.2 33.2-24.3 62.3-54.4 85.5-88.2z" p-id="7715" data-spm-anchor-id="a313x.search_index.0.i22.69403a81V9IOnp" class="selected" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>Home</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/about/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/links/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>Dark Mode</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">Table of contents</h2>
+        
+        <div class="widget--toc">
+            <nav id="TableOfContents">
+  <ol>
+    <li><a href="#30-秒看懂">30 秒看懂</a></li>
+    <li><a href="#一自我介绍">一、自我介绍</a></li>
+    <li><a href="#二你的作品是什么">二、你的作品是什么</a></li>
+    <li><a href="#三为什么做">三、为什么做</a></li>
+    <li><a href="#四怎么用4-步">四、怎么用（4 步）</a></li>
+    <li><a href="#五用-qoder-做出来的全过程">五、用 Qoder 做出来的全过程</a>
+      <ol>
+        <li><a href="#50-十天迭代编年史1121--1130">5.0 十天迭代编年史（11/21 → 11/30）</a></li>
+        <li><a href="#51-先造工具调研市场再自研两款主力插件">5.1 先造工具：调研市场，再自研两款主力插件</a></li>
+        <li><a href="#52-规则引擎与信息防火墙">5.2 规则引擎与信息防火墙</a></li>
+        <li><a href="#53-ai-技术含金量不偷看弹序也能下出好棋">5.3 AI 技术含金量：不偷看弹序也能下出好棋</a></li>
+        <li><a href="#54-公平性研究用-11-万局实验改掉一条规则">5.4 公平性研究：用 11 万局实验改掉一条规则</a></li>
+        <li><a href="#55-建模含金量从稻草人到-the-hollow-dealer">5.5 建模含金量：从「稻草人」到 The Hollow Dealer</a></li>
+        <li><a href="#56-ui反复调整直到有氛围和好用同时成立">5.6 UI：反复调整，直到「有氛围」和「好用」同时成立</a></li>
+        <li><a href="#57-加载缓冲与性能不是加个进度条是重构首帧路径">5.7 加载缓冲与性能：不是加个进度条，是重构首帧路径</a></li>
+        <li><a href="#58-音频与氛围">5.8 音频与氛围</a></li>
+        <li><a href="#59-联机安全与云端部署">5.9 联机、安全与云端部署</a></li>
+        <li><a href="#510-验收体系不靠-ai-自己说好看">5.10 验收体系：不靠 AI 自己说「好看」</a></li>
+        <li><a href="#511-哪些交给-qoder哪些是我自己拍板">5.11 哪些交给 Qoder，哪些是我自己拍板</a></li>
+      </ol>
+    </li>
+    <li><a href="#六作品截图全部为-11-2911-30-最新实机">六、作品截图（全部为 11-29～11-30 最新实机）</a></li>
+    <li><a href="#七已知边界与取舍">七、已知边界与取舍</a></li>
+    <li><a href="#尾声">尾声</a></li>
+  </ol>
+</nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="main-article">
+    <header class="article-header">
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/%E9%9A%8F%E7%AC%94/" >
+                随笔
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/%E8%99%9A%E5%BC%B9blankfire-%E5%8F%82%E8%B5%9B%E4%BD%9C%E5%93%81%E4%BB%8B%E7%BB%8D/">虚弹BLANKFIRE-参赛作品介绍</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            作品介绍，记录十天的three.js研究&#43;agent如何优化低性能模型
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+    <footer class="article-time">
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published">Dec 01, 2026</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    5 minute read
+                </time>
+            </div>
+        
+    </footer>
+    
+
+    
+</div>
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <h1 id="lifehack虚弹-blankfire一张桌子一把枪一句不能信的话">【LifeHack】虚弹 BLANKFIRE：一张桌子、一把枪、一句不能信的话
+</h1><blockquote>
+<p><strong>作品链接（Qoder Sites 公开访问，点开即玩）</strong>：https://blankfire-b0hlotsmwop.qoder.zone</p>
+<p><strong>一句话</strong>：一款把「下一发是实弹还是空包弹」变成谎话博弈的网页端原创 3D 博弈游戏——确定性规则引擎、信念搜索 AI、全程序化哥特场景、服务端权威联机与自动化验证，全部由 Qoder 从零建成。</p>
+</blockquote>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>信息</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参赛赛道</td>
+<td>LifeHack 生活娱乐</td>
+</tr>
+<tr>
+<td>Qoder 账号</td>
+<td><code>01a1fc93-c8de-75be-9345-afda56dce11d</code></td>
+</tr>
+<tr>
+<td>作品名称</td>
+<td>虚弹 / BLANKFIRE</td>
+</tr>
+<tr>
+<td>对手</td>
+<td>The Hollow Dealer（空心庄家）</td>
+</tr>
+<tr>
+<td>体验方式</td>
+<td>浏览器打开即玩，无需下载、无需注册；桌面 / 竖屏 / 横屏均可</td>
+</tr>
+<tr>
+<td>开发与部署</td>
+<td>Qoder Desktop + Qoder CLI + Qoder Sites，全流程在 Qoder 内完成</td>
+</tr>
+<tr>
+<td>代码规模</td>
+<td>19,742 行 TypeScript；运行时依赖仅 <code>three</code> 一个包</td>
+</tr>
+<tr>
+<td>交付状态</td>
+<td>142 项测试全过、类型检查干净、生产构建 1.3 MB、站点公开、默认干净档</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/GePXeM4zdwJ5y7Vp.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="最新实机主视觉：骷髅庄家、悬浮双手、砖墙房间、哥特铜框 HUD 与程序化牌桌"
+	
+	
+></p>
+<hr>
+<h2 id="30-秒看懂">30 秒看懂
+</h2><ul>
+<li><strong>玩什么</strong>：三局两胜的弹仓博弈。实弹打人会掉血，空包弹打自己可以续枪并拿道具；每小轮第一枪必须先开，之后可以宣告「实弹 / 虚弹」，对方可以质疑或让他开枪。</li>
+<li><strong>不一样在哪</strong>：核心不是运气，是 <strong>概率 × 诈唬 × 资源 × 对手建模</strong>。撒谎被拆穿扣 1 血，质疑错了扣 1 血，放弃质疑不惩罚——「被相信的谎」必须有真收益，才有人愿意说谎。</li>
+<li><strong>技术底盘</strong>：纯 TypeScript 确定性引擎（<code>(seed, counter)</code> 派生全部随机，无 <code>Math.random()</code>）+ 公开视图信息防火墙 + 三档信念搜索 AI + 服务端权威联机。</li>
+<li><strong>看得见的工程量</strong>：庄家头骨经历 <strong>完全重建（43.7 KB 重建方案 + 8 阶段 + 6 类子代理）</strong>；房间砖墙按 5 个独立 Task 精修；性能做了九阶段异步建场与 shader 预热；平衡跑了 <strong>112,824 局</strong>模拟。</li>
+<li><strong>可复现的交付</strong>：140→142 项测试、六视角截图验收、无头 Edge 真实点击、性能实测、桌面与 390×844 / 844×390 双端 QA。</li>
+</ul>
+<hr>
+<h2 id="一自我介绍">一、自我介绍
+</h2><p>我是一名在校学生，独立开发者。使用的 Qoder 账号为 <code>01a1fc93-c8de-75be-9345-afda56dce11d</code>（开发与部署全程在该账号下完成）。这个项目的起点不是「复刻一个游戏」，而是想验证一件更具体的事：<strong>在没有美术团队、没有模型资产、没有后端框架的条件下，一个人能不能靠 AI 把一个有手感的完整游戏做到公网可玩。</strong></p>
+<p>我给项目定了三条不退让的线：</p>
+<ol>
+<li><strong>全原创</strong>——改名、改规则、改数值、改美术，不碰任何反编译资源或官方素材；</li>
+<li><strong>全程序化</strong>——角色、场景、道具、贴图、事件音效在浏览器里用代码生成；</li>
+<li><strong>全交付</strong>——不是「代码能跑」，而是有测试、有平衡报告、有分阶段验收文档、有线上链接、有人能真的玩三分钟。</li>
+</ol>
+<p>做法是「先造工具，再做作品」：先调研市场上成熟插件与获奖作品的方法论，把它固化成自研 Qoder 插件，再用这些插件反过来开发游戏。</p>
+<hr>
+<h2 id="二你的作品是什么">二、你的作品是什么
+</h2><p><strong>《虚弹 BLANKFIRE》是给想在碎片时间里来一场「面对面心理战」的玩家做的网页 3D 博弈游戏：打开链接坐下，在一把左轮和七件道具之间，判断对面那个骷髅庄家的话是真是假。</strong></p>
+<p>它解决的不是「没游戏玩」，而是「打开就要下载、注册、等加载、还要看广告」。这里没有账号系统，没有外部资源请求，关掉标签页就走。</p>
+<hr>
+<h2 id="三为什么做">三、为什么做
+</h2><p><strong>1. 想做「信息差」而不是「反应速度」。</strong> 多数小游戏拼手速或数值堆积。我更感兴趣的是：当双方看同一张桌子，但只有一个人知道枪里是什么，会发生什么？于是把核心从「开枪」挪到「宣告—质疑」，并让谎话的收益和代价都真实存在。</p>
+<p><strong>2. 想验证「零素材」的天花板。</strong> 我先把同类网页作品、Three.js 脚手架与插件生态翻了一遍，结论是：玩法机制不受版权保护，<strong>素材、模型、美术与命名才是雷区</strong>。所以角色、牌桌、砖墙、弹壳、道具全部用 Three.js 几何体与 <code>CanvasTexture</code> 现场生成；下载的左轮模型只作研究参考，从未进入游戏资产。</p>
+<p><strong>3. 想让公平性可复现，而不是靠感觉。</strong> 早期版本先手胜率高得离谱。我没有直接「削一削」，而是写同种子配对实验逐项测量，最后发现问题不在诈唬层，而在每小轮固定先手导致优势反复累积。</p>
+<p><strong>4. 想跑通一次真正的完整交付。</strong> 从玩法原型、分阶段建模、数值平衡、音频、响应式 UI、性能调优，一直做到服务端权威联机与 Qoder Sites 公网发布。</p>
+<hr>
+<h2 id="四怎么用4-步">四、怎么用（4 步）
+</h2><ol>
+<li><strong>打开</strong> <a class="link" href="https://blankfire-b0hlotsmwop.qoder.zone"  target="_blank" rel="noopener"
+    >https://blankfire-b0hlotsmwop.qoder.zone</a> → 点 START 进入牌桌（首访默认「干净档」，无血腥表现）。</li>
+<li><strong>看懂一轮</strong>：轮初桌上牌子报一遍「这一轮几发、实弹几发 / 空包弹几发」，之后不再显示计数。已打过的弹留在桌面弹夹里——<strong>黄铜色是实弹，银白色是空包弹</strong>，靠观察和记忆判断。</li>
+<li><strong>做决策</strong>：点对面的人打他、点自己的手打自己、点桌角道具直接使用、点桌上宣告牌喊「实弹 / 虚弹」或拍桌质疑。血量用左上记分牌与桌沿筹码表示；右上角是哥特铜框功能按钮。</li>
+<li><strong>打完三局</strong>：第一局 2 血、第二局 4 血、决胜局 6 血，决胜局血量被闸刀遮住。键盘同样完整：<code>1</code>/<code>2</code> 选目标，<code>Q</code>/<code>W</code> 宣告，<code>E</code> 质疑，<code>R</code> 让步，<code>N</code> 下一局。</li>
+</ol>
+<blockquote>
+<p>只有 3 分钟：开局先打自己那发空包弹拿道具，第二局拿到手锯后专门找机会锯枪管——模拟数据显示手锯是收益最高的道具。</p>
+</blockquote>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/Uj4Kl9utlnPIblbq.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="举枪、宣告面板与开火反馈"
+	
+	
+></p>
+<hr>
+<h2 id="五用-qoder-做出来的全过程">五、用 Qoder 做出来的全过程
+</h2><h3 id="50-十天迭代编年史1121--1130">5.0 十天迭代编年史（11/21 → 11/30）
+</h3><p>这不是一次生成，是 275 轮以上的人机协作与返工。关键节点：</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>日期</th>
+<th>做了什么</th>
+<th>留下的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11/21</td>
+<td>调研同类仓库与 solver，确定「改名 + 洗素材 + 诈唬层」路线；完成规则引擎、三档 AI、服务端权威联机与 3D 场景首版</td>
+<td>README、113 项测试、浏览器双端对局</td>
+</tr>
+<tr>
+<td>11/22</td>
+<td>装游戏工坊插件后重做画面：程序化皮肤纹理、挖空眼窝、牙列、七件道具细节；删除五款换脸只留一个对手；把主操作改成<strong>点桌子</strong></td>
+<td>当轮性能基线（124 draw call / 22,044 三角形）与 QA 截图</td>
+</tr>
+<tr>
+<td>11/23–11/24</td>
+<td>修「枪穿模 / 悬浮 / 偏左」、道具用完悬浮、鼠标点击区重叠、桌子加长后压迫感消失、锯子造成 3 点伤害、放大镜跨回合泄密、第二局卡死、弹药用尽按血量判输赢</td>
+<td>双摄像头方案、伤害上限修正、规则回归</td>
+</tr>
+<tr>
+<td>11/25</td>
+<td>平衡实验：112,824 局模拟 + 消融 + 同种子配对干预，改「每小轮换先手」；参照天池获奖作品帖 1106576 的工作方法重做道具建模；诊断卡顿并实施第一轮性能改造</td>
+<td><code>胜率模拟报告.md</code>（22 KB）、九阶段预热方案</td>
+</tr>
+<tr>
+<td>11/26</td>
+<td>首屏加载层与 shader 预热落地；AI 动作拆成可读的分步节奏；参考 Sketchfab 恶魔头骨，<strong>分 ≥5 个子代理</strong>尝试完全重建</td>
+<td>加载进度层、AI 节奏、失败基线截图</td>
+</tr>
+<tr>
+<td>11/27</td>
+<td>头骨两次重建失败后停手，先写 <strong>43.7 KB 重建方案</strong>（8 阶段 + 6 类子代理 + 比例冻结），再按阶段 0→1→2→3 逐步验收</td>
+<td><code>docs/demon-skull-rebuild.md</code></td>
+</tr>
+<tr>
+<td>11/28</td>
+<td>头骨接入生产；按 5 个 Task 精修砖墙几何 / 风化 / 配色 / 护墙板 / 工业管线；庄家改造成<strong>空心悬浮维多利亚礼服</strong>，服装比例经 2.7 / 2.8 / 2.9 三轮重构</td>
+<td>头骨保护签名 <code>9848ecb5</code>、六视角截图</td>
+</tr>
+<tr>
+<td>11/29</td>
+<td>双手从「蛋形掌板」重做成<strong>开放骨架骷髅手</strong>（8 块腕骨 + 外露掌骨 + 三节指骨），姿态经 3.2→3.6→Floating Claw 多轮内扣修正；接入自产 OGG 循环 BGM；白灯改暖色戏剧光；修 AI 举枪双手交叉</td>
+<td>掌心朝向点积 0.90/0.91、185 draw call / 393,460 三角形</td>
+</tr>
+<tr>
+<td>11/30</td>
+<td>哥特铜框按钮替换工具栏式 UI；左上记分牌重做；移除常驻提示与会话日志只留质疑筹码；牌堆由竖直穿插改平放叠牌；默认干净档；Qoder Sites 公开部署 + Edge Function 后端联调</td>
+<td>142 测试、1.3 MB 构建、公开站点</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="51-先造工具调研市场再自研两款主力插件">5.1 先造工具：调研市场，再自研两款主力插件
+</h3><p>我没有直接让 AI「写个游戏」，而是先拆解市面上成熟插件与获奖作品的做法，再把验证过的经验固化成自己的 Qoder 插件，反过来用于本项目。</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>自研插件</th>
+<th>版本 / 规模</th>
+<th>解决什么</th>
+<th>关键设计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>threejs-game-studio</strong>（Three.js 网页游戏工坊）</td>
+<td>0.1.0 / 85 个文件</td>
+<td>从一句大白话到可玩、可试玩、可发布的全流程</td>
+<td>9 个技能分工：总调度、玩法系统、AAA 画面、UI 设计、调试剖析、QA 发布，以及 3 个可选生成器；默认走代码几何体美术，不调用付费服务</td>
+</tr>
+<tr>
+<td><strong>threejs-scene-modeling-forge</strong>（三维场景建模工坊）</td>
+<td>1.0.0 / 7 技能 + 2 子代理 + 3 命令</td>
+<td>把场景从「能跑」打磨到「像、耐看」</td>
+<td>六条铁律：先写建模契约、许愿式提示词、多场景并行分工、子代理提示词极简、建模与动画分离、人定手感 + 截图验收</td>
+</tr>
+</tbody>
+</table></div>
+<p>游戏工坊插件自测覆盖 <strong>30 项确定性检查全部 PASS</strong>（清单合法性、9 个技能 frontmatter、脚手架 15/15 关键文件、6 个 Python + 1 个 Node 脚本语法、ZIP 规范与 CRC、无凭证泄漏、无恶意外部请求）。建模工坊的方法论来自公开分享的获奖作品《VINCENT · 星光之间》——把别人「试错耗掉的大量 token」一次性固化成可复用协议。<strong>两者独立安装、互不冲突</strong>：先用游戏工坊搭出能玩的循环，再用建模工坊把场景打磨到「像」。</p>
+<p>此外还自研并使用了 <strong>game-score-director 0.2.0（游戏配乐导演）</strong>：把场景翻译成结构化「氛围规格书」，由本地零依赖 MCP 服务合成音乐，生成 A/B/C 候选试听页让人拍板，并写入 <code>audio-manifest.json</code> 支持快照回退。项目的循环 BGM 就出自这条链路。</p>
+<p>调研过的外部参考还包括：<code>saltline.games</code> 的加载与渲染、天池作品帖 1106576 的建模工作方法、Sketchfab 恶魔头骨、一段实况视频（用于校准持枪与道具动作）、真实左轮模型包（仅作研究）、以及一份 HTML/CSS 铜框按钮预览稿。所有参考都只借鉴方法，不复制任何资产。</p>
+<h3 id="52-规则引擎与信息防火墙">5.2 规则引擎与信息防火墙
+</h3><ul>
+<li><strong>纯 TypeScript 确定性引擎</strong>：不依赖 DOM、Three.js 或浏览器；所有随机由 <code>(seed, counter)</code> 派生，状态可复制、可重放、可单测。</li>
+<li><strong>不可变链表日志</strong>：追加 O(1)，AI 搜索克隆状态时共享历史指针，避免深拷贝开销。</li>
+<li><strong>信息防火墙是硬约束</strong>：AI、HUD、场景、联机客户端只消费 <code>viewFor()</code> / <code>publicLog()</code> / <code>legalActions()</code>；弹序、种子、逆变器结果只留在服务端 <code>debug</code> 字段。场景层不判断动作合法性，只把引擎给出的合法动作原样递回。</li>
+<li><strong>测试守着这条线</strong>：「打乱弹序 → 动作不变」的不变量测试，确保 AI 不是靠偷看变强。</li>
+</ul>
+<p>这意味着它不只是「能联机」，而是 <strong>从结构上防止客户端偷看、篡改和推演私有信息</strong>。</p>
+<h3 id="53-ai-技术含金量不偷看弹序也能下出好棋">5.3 AI 技术含金量：不偷看弹序也能下出好棋
+</h3><p>三档对手不是难度按钮，是三种决策模型：</p>
+<ul>
+<li><strong>莽夫</strong>：概率阈值策略，只看下一发，不宣告。</li>
+<li><strong>算客</strong>：信念搜索 + Expectimax，把未知弹序视为不放回抽样，按对手最坏情况评估。</li>
+<li><strong>骗子</strong>：在搜索基础上引入 Softmax 对手模型，统计玩家历史质疑率，模拟「会犯错、会被试探的真人」。</li>
+</ul>
+<p>工程细节：AI 读的是独立信念模型而非引擎真实状态；记忆化去重 + <strong>20,000 节点预算</strong> + 超预算启发式回退；血量被闸刀遮住时，对候选血量分别搜索后取平均，而不是假装看得见；同一种子、同一公开局面必须下出同一手。</p>
+<h3 id="54-公平性研究用-11-万局实验改掉一条规则">5.4 公平性研究：用 11 万局实验改掉一条规则
+</h3><div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>样本</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>快速策略交叉矩阵</td>
+<td>24,000 局</td>
+<td>先手 77.48% / 后手 22.52%，差 54.97 个百分点</td>
+</tr>
+<tr>
+<td>关掉宣告与质疑（消融）</td>
+<td>400 局 × 2 组</td>
+<td>先手仍赢 72.75% → <strong>诈唬不是主因</strong></td>
+</tr>
+<tr>
+<td>每小轮换先手（消融）</td>
+<td>400 局 × 2 组</td>
+<td>先手降到 48.75%，区间包含 50%</td>
+</tr>
+<tr>
+<td>正式规则确认</td>
+<td>800 局 × 2 组</td>
+<td>71.75% → <strong>51.38%</strong>，95% 区间 47.91%–54.82%，先手优势缩小 20.38 个百分点</td>
+</tr>
+</tbody>
+</table></div>
+<p>全程累计 <strong>112,824 局</strong>、0 局未完成，耗时约 65 秒；胜率区间用 Wilson 95%，提升区间用配对差值正态区间，所有随机由种子派生可复现。过程中我明确否决了「后手 +1 血」这种拍脑袋补偿，坚持用消融定位根因。</p>
+<p>七件道具同样用同种子配对干预（移除道具前后各 3,000 局）量化：手锯 <strong>+15.40 个百分点</strong>、香烟 <strong>+13.50</strong>、手铐 <strong>+6.47</strong>；而放大镜、啤酒、逆变器「拿到后使用率高、对胜率却无稳定正贡献」——这类道具价值取决于后续决策，不是拿到就赢。这也决定了我不做「道具越强越好」的堆数值路线。完整数据在 <code>胜率模拟报告.md</code>。</p>
+<h3 id="55-建模含金量从稻草人到-the-hollow-dealer">5.5 建模含金量：从「稻草人」到 The Hollow Dealer
+</h3><p>这是投入最大、返工最多的一块，也是最能体现过程的一块。</p>
+<p><strong>第一次重做（11/22，该版本后续已被完全重建替换，此处仅记录迭代路径）</strong>：删掉五款换脸，只留一个对手，把细节堆到他身上——现场绘制的色斑 / 毛孔 / 血管贴图兼作 bumpMap、挖空眼窝、缺三颗的牙列、四指两节的手、湿三件套。<code>merged()</code> 把同类几何按位姿合并成单网格，一排牙、十段手指、锯齿、铆钉、链条各只占一次 draw call。</p>
+<p><strong>完全重建（11/26–11/28）</strong>：参考图 + 完整 Sketchfab 模型，先分 ≥5 个子代理尝试，两次结果都被我否掉（「比原来还拉」「浪费了那么多 token」）。于是<strong>停止盲目派单，先写 43.7 KB 的 <code>demon-skull-rebuild.md</code></strong>：冻结坐标系与比例、把「完全重建」定义清楚、列出各部位规格、8 个实施阶段、6 类子代理（参考测量员 / 颅骨眼鼻 / 口腔上下颌 / 独立牙列 / 角与背面 / 独立视觉验收），每阶段必须人工确认才进入下一阶段。</p>
+<p>最终交付的头骨：<strong>连续颅骨 + 后脑 + U 形下颌、厚重眉弓、真实眼窝凹陷、倒三角鼻腔与鼻中隔、22 颗独立牙齿按 U 形牙弓排列（门齿 / 犬齿 / 前磨牙 / 磨牙各自成形，牙根嵌入牙槽）、两根短上角 + 两根长侧角（沿曲线变化的截面网格，不用直圆锥）</strong>。接入生产后头骨被<strong>冻结保护</strong>：签名 <code>9848ecb5</code>、Transform <code>(0, 1.32, 0.024)</code> / <code>(0.07, 0, 0)</code> / <code>scale 1.18</code>，任何后续服装改动都不许碰它。</p>
+<p><strong>半身与房间（11/28）</strong>：把角色重定义为「独立头骨 + 空心悬浮维多利亚礼服 + 两只独立悬浮骷髅手」，禁止胸腔、肋骨、腿与人体填充。服装经历 2.7 / 2.8 / 2.9 三轮主体比例重构（肩宽 0.476 m、宽肩厚胸倒梯形、自然翻领、双排铜扣、24 节链条与怀表），修掉「衣服像透视」「肩部像蝙蝠翅膀」「穿模到桌子」。房间按 5 个独立 Task 精修：砖块真实几何起伏与倒角、区域化风化与积灰、低饱和旧砖红配色、实体护墙板与木纹、工业管线接头 / 法兰 / 螺栓 / 锈蚀。</p>
+<p><strong>双手（11/29）</strong>：删掉那块光滑「白蛋」掌板（它是不像骷髅手的根因），改成 <strong>8 块双排腕骨 + 大 / 小鱼际 + 扇形外露掌骨 + 细骨干两端膨大关节球</strong>，四指各三节、拇指两节，带爪尖。姿态从 3.2 到 3.6 到 Floating Claw 反复纠正「外扣 / 内扣」「左右互换」「掌心朝向」「举手姿势」，最终实测掌心朝玩家方向点积 <strong>0.900 / 0.906</strong>、指尖朝上 0.997、悬浮幅度 3–8 mm，持枪总朝向补偿误差 ≈0°。</p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/zQSUXc190zTs5mZc.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="头骨正面特写：眉弓、眼窝、鼻腔与 22 颗独立牙齿"
+	
+	
+></p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/rbe2TjUl9qhMYeZP.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="悬浮骷髅手细节：腕骨簇、外露掌骨、三节指骨与关节球"
+	
+	
+></p>
+<p>每一轮都要求<strong>六视角截图验收</strong>（正面 / 侧面 / 45° / 俯视 / 双手近景 / 实机全局），并同步记录 draw call、三角形数、几何与纹理计数；模型细节堆到 <strong>185 draw calls / 393,460 三角形</strong>时仍与性能基线持平，牌桌近景实测 <strong>143 draw calls / 279,314 三角形</strong>，Edge 浏览器零运行错误。</p>
+<h3 id="56-ui反复调整直到有氛围和好用同时成立">5.6 UI：反复调整，直到「有氛围」和「好用」同时成立
+</h3><ul>
+<li><strong>主路径是点桌子，不是一排按钮</strong>：点对面、点自己的手、点桌角道具、点宣告牌。桌子加大后误点变多，于是把命中区扩到躯干 + 头 + 整摞筹码并做鼠标分区，去掉早期那套菱形框与引导线，让判定靠场景本身而不是叠加的准星。</li>
+<li><strong>视角</strong>：高俯瞰会让游戏像策略工作台、压迫感消失。改为状态驱动双机位——玩家决策约 <strong>25°</strong>、对手回合与宣告质疑约 <strong>19°</strong> 并缓慢推近；19° 下点牌变难，又把牌改成弹出选项。</li>
+<li><strong>哥特铜框 UI（11/30）</strong>：用户先给了一份 HTML/CSS 预览稿，确认方案后才允许在局内实施。按钮用原生 <code>&lt;button&gt;</code> + 内联 SVG 图标 + CSS 渐变做旧铜包边、深棕木底，<code>::before/::after</code> 画金线与四角铆钉，<code>box-shadow</code> 做内凹浮雕；同时删掉莽夫 / 骗子 / 算客 / 带血四个按钮，把剩下的做大。左上记分牌重做后，进一步<strong>移除所有常驻提示与右侧会话日志</strong>，只保留质疑筹码的纯菱形图标与红光 / 灰化状态。</li>
+<li><strong>响应式与无障碍</strong>：桌面、390×844 竖屏、844×390 横屏三档实测；<code>prefers-reduced-motion</code> 关闭闪烁与呼吸动画；按钮默认不显形但一直在 DOM 里，Tab 聚焦才出现，读屏可读完整个 HUD；WebGL 起不来自动退成 <code>NoScene</code>，界面写明「3D 没起来」，键盘照样打完整场。</li>
+</ul>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/4pkFjXJ0QLiq2ak3.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="390×844 竖屏：宣告 / 质疑面板与响应式布局"
+	
+	
+></p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/WhAvFKmnEIEfskvD.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="质疑筹码状态与牌桌近景"
+	
+	
+></p>
+<h3 id="57-加载缓冲与性能不是加个进度条是重构首帧路径">5.7 加载缓冲与性能：不是加个进度条，是重构首帧路径
+</h3><p>用户试玩反馈「有点卡卡的」，并问要不要像 saltline 那样做预加载。深度诊断后的结论是：<strong>单纯预加载治不了根因</strong>，真正的问题是首次使用道具时的 shader 编译长任务，以及连续对局 GPU 资源累积。于是做了两轮：</p>
+<ol>
+<li><strong>运行时资源回收与对象复用</strong>：几何体、材质、纹理三级缓存；静态网格按材质合批；道具 / 弹壳 / 遮盖牌对象池；共享资源释放保护，避免误删复用资源。验收标准是连续三局后 GPU 几何与纹理计数稳定、不再近似翻倍。</li>
+<li><strong>九阶段异步建场 + 完整 shader 预热</strong>：逐阶段让出主线程，<code>compileAsync</code> 预热七件道具的基础态、用后残骸态、动作辅助物与特效；首屏改为静态加载层（「正在布置牌桌」→「准备烟雾与痕迹」），<strong>场景准备完成后才显示菜单</strong>，不再是「先进菜单、背景空白」。</li>
+</ol>
+<p>生产构建实测：JS <strong>935.90 kB / gzip 264.48 kB</strong>、CSS <strong>35.06 kB / gzip 9.14 kB</strong>、本地 BGM 302 kB，总计 1.3 MB，无 sourcemap、无外部 CDN 请求。</p>
+<h3 id="58-音频与氛围">5.8 音频与氛围
+</h3><ul>
+<li><strong>程序化事件音效</strong>：弹巢棘轮、击锤、实弹 / 空包弹（不同延迟与音色）、受伤、质疑、道具、胜负等 10 类，由振荡器与噪声即时合成，跟随游戏日志事件而不是只跟随按钮。</li>
+<li><strong>动态张力层</strong>：低频底噪 46 / 57.5 Hz 双失谐正弦 + 带通电流声；血量越低心跳间隔从约 1.15 s 缩到 0.45 s；滴水声 1.2–3.6 s 随机间隔；实弹击发前把氛围压到 5%、枪响后 0.5 s 恢复，形成「房间屏住呼吸」。</li>
+<li><strong>BGM</strong>：用自研配乐导演插件生成 <code>dark-room-standoff-loop.ogg</code>，进入对局循环播放、回菜单淡出停止；音乐、音效、心跳、滴水共用一个静音开关，回菜单 / 离场 / 重开会清理音源和定时器避免叠音。</li>
+<li>白灯改暖色戏剧光、移除朦胧遮罩后，画面与声音统一到同一套压抑的房间叙事里。</li>
+</ul>
+<h3 id="59-联机安全与云端部署">5.9 联机、安全与云端部署
+</h3><p>本地版本是完整的<strong>服务端权威房间</strong>：客户端只提交动作，不自行推演规则；HTTP 轮询零运行时依赖；5 位去混淆房间码（去掉 I/O/1/0）；16 字节随机 token 认座，不信任客户端自述身份；请求体限制、动作白名单、限流、协议版本校验；90 秒不上线判负、30 分钟闲置回收；<strong>服务端不下发种子与弹序</strong>；支持断线重试与凭证失效处理。已用两个真实入口（浏览器 + 纯 HTTP 脚本客户端）打完三局两胜，快照里翻不出弹序与种子，替对面落手会被拒成 <code>illegal</code>。</p>
+<p>Qoder Sites 只托管静态页与 Edge Function，不能跑常驻进程，于是把房间逻辑迁到 <code>functions/</code>，状态从内存表迁到平台数据库 <code>bf_rooms</code>。上线实测发现函数用官方 anonymous adapter 读写被 <code>permission denied</code>；平台明确拒绝放宽授权，正确修法是改用平台注入的 <code>createDatabaseClient()</code> SDK（SDK 没有 delete，删除只能写墓碑行：payload 置空 + <code>expires_at</code> 提前），规则引擎与 <code>engine/</code> 完全不用动。改完 <strong>142 项测试全过、typecheck 干净</strong>并重新发布。</p>
+<blockquote>
+<p>如实说明：提交前云端 Edge Function 仍在联调（遇到 <code>createSiteContext</code> 读走请求体、平台上下文 500 等问题），<strong>公开站点当前以单人对局为主要体验</strong>；服务端权威联机的完整性与协议测试以本地双端对局为准，不宣称「已上线运营」。</p>
+</blockquote>
+<h3 id="510-验收体系不靠-ai-自己说好看">5.10 验收体系：不靠 AI 自己说「好看」
+</h3><div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>具体做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真实浏览器试玩</td>
+<td><code>playwright-core</code> + 无头 Edge，对本地 Vite 服务派发真实 <code>page.mouse.click()</code>，走玩家手指同一条码路</td>
+</tr>
+<tr>
+<td>隐藏 webview 的坑</td>
+<td>内置预览无 viewport、截图黑屏、rAF 不触发；改用 <code>evaluate_script</code> + 手动 <code>frameOnce()</code> 推帧，并把实体世界坐标投影成 clientX/Y 派发 pointer 事件</td>
+</tr>
+<tr>
+<td>看见画面</td>
+<td>把 WebGL canvas <code>drawImage</code> 到离屏 2D canvas 采样 <code>getImageData</code> 测亮度，或导出 JPEG 落盘逐张查看</td>
+</tr>
+<tr>
+<td>量化性能</td>
+<td>记录传输体积、draw call、三角形、几何 / 纹理计数、帧时与浏览器错误；连续三局资源稳定性复测</td>
+</tr>
+<tr>
+<td>建模验收</td>
+<td>每阶段六视角截图 + 保护签名断言 + 净空 / 穿插检测，人工确认后才进入下一阶段</td>
+</tr>
+<tr>
+<td>工程门禁</td>
+<td><code>tsc --noEmit</code>、<code>node --test --experimental-strip-types</code>（142 用例）、<code>vite build</code>、真实输入端到端对局</td>
+</tr>
+<tr>
+<td>文档沉淀</td>
+<td><code>README.md</code>、<code>游戏规则与道具.md</code>、<code>胜率模拟报告.md</code>（22 KB）、<code>demon-skull-rebuild.md</code>（43.7 KB）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="511-哪些交给-qoder哪些是我自己拍板">5.11 哪些交给 Qoder，哪些是我自己拍板
+</h3><div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>交给 Qoder</th>
+<th>我改了什么 / 怎么否掉的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具链</td>
+<td>生成插件骨架、脚手架、技能定义与自测脚本</td>
+<td>定下「调研市场 → 固化方法论 → 再用于项目」的顺序，以及 30 项自测门禁</td>
+</tr>
+<tr>
+<td>规则与 AI</td>
+<td>实现三局两胜、宣告—质疑、七道具、三档 AI</td>
+<td>逐条审规则；否决 +1 血补偿；要求用消融而非拍脑袋找平衡根因</td>
+</tr>
+<tr>
+<td>建模</td>
+<td>按契约生成几何、贴图、灯光与动画</td>
+<td>两次否掉头骨重建结果，要求「先写方案再分阶段」；冻结头骨签名；逐轮纠正手的内扣 / 外扣与左右手</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>生成 HUD、响应式与铜框按钮实现</td>
+<td>先要预览稿再批准实施；删掉四个按钮；移除全部常驻提示与日志噪音</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>实现九阶段预热、资源回收与探针脚本</td>
+<td>诊断出「预加载不是根因」，要求实测连续三局 GPU 计数而非只看首帧</td>
+</tr>
+<tr>
+<td>音频</td>
+<td>合成事件音效、接入 OGG</td>
+<td>要求保留必要反馈音，只删过时的持续嗡鸣；统一静音开关</td>
+</tr>
+<tr>
+<td>云端</td>
+<td>Edge Function、数据库表迁移与部署</td>
+<td>拒绝放宽授权，指定改用平台注入 SDK；要求线上实测建房 → 进房 → 开一枪</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="六作品截图全部为-11-2911-30-最新实机">六、作品截图（全部为 11-29～11-30 最新实机）
+</h2><p><strong>牌桌全景</strong>：骷髅庄家、独立悬浮双手、砖墙与护墙板房间、暖色戏剧光、哥特铜框 HUD、双弹夹与七件道具</p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/GePXeM4zdwJ5y7Vp.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="牌桌全景"
+	
+	
+></p>
+<p><strong>举枪 / 宣告 / 开火反馈</strong></p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/Uj4Kl9utlnPIblbq.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="举枪与宣告"
+	
+	
+></p>
+<p><strong>390×844 竖屏适配</strong></p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/4pkFjXJ0QLiq2ak3.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="竖屏布局"
+	
+	
+></p>
+<p><strong>头骨正面特写</strong></p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/zQSUXc190zTs5mZc.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="头骨"
+	
+	
+></p>
+<p><strong>悬浮骷髅手骨骼细节</strong></p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/rbe2TjUl9qhMYeZP.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="双手"
+	
+	
+></p>
+<p><strong>弹夹、牌堆与道具近景</strong>（牌堆由竖直穿插修正为平放叠牌）</p>
+<p><img src="https://static.tianchi.aliyun.com/userimg/1095281263568/2026-11-30/EHc6Qi5x2BRIMWEZ.png"
+	
+	
+	
+	loading="lazy"
+	
+		alt="道具近景"
+	
+	
+></p>
+<hr>
+<h2 id="七已知边界与取舍">七、已知边界与取舍
+</h2><p>诚实说明，不做过度承诺：</p>
+<ol>
+<li><strong>云端联机</strong>：本地服务端权威房间已完整跑通；公开站点的 Edge Function 后端在提交前仍在联调，线上以单人对局为主。</li>
+<li><strong>素材口径</strong>：角色、场景、道具、贴图与事件音效全部程序化生成；BGM 是本项目用自研配乐导演插件产出的本地 OGG，不是外部商业素材。没有引入任何第三方模型、图片或在线素材服务。</li>
+<li><strong>美术取向</strong>：是「读得懂、有雕塑感」的程序化几何，不是照片级 GLB 拟真——这是零外部素材硬约束下的主动取舍。</li>
+<li><strong>联机协议</strong>：HTTP 轮询而非 WebSocket，换来零依赖与一行命令起服，代价是一次轮询间隔的操作延迟。</li>
+<li><strong>表现强度</strong>：默认干净档，无血腥；标题屏可切带血档，切换只影响表现、不影响规则判定。</li>
+</ol>
+<hr>
+<h2 id="尾声">尾声
+</h2><p>从一张空桌子到现在的牌桌，中间是十天里上百次「你真的玩过吗」「这枪穿模了」「为什么又做成这样」的往返。它最后留下的不是一堆功能，而是一套能自证的东西：有 11 万局模拟撑着的公平性、有不偷看弹序的 AI、有 43.7 KB 重建方案管着的建模流程、有 142 项测试守着的工程闭环。</p>
+<p>如果你愿意，现在就点开链接，坐下试试看——<strong>下一发，你敢说它是实弹吗？</strong></p>
+<p>👉 <a class="link" href="https://blankfire-b0hlotsmwop.qoder.zone"  target="_blank" rel="noopener"
+    >https://blankfire-b0hlotsmwop.qoder.zone</a></p>
+<hr>
+<!--
+发布到天池论坛前请检查：
+1. 7 张图已全部上传到天池自有图床（static.tianchi.aliyun.com），文档内是可直接渲染的公网链接，整篇复制进发帖编辑器即可，不需要再逐张上传。
+2. Qoder 账号（01a1fc93-c8de-75be-9345-afda56dce11d）已写入参赛信息表与自我介绍；发帖标题请同样使用「【LifeHack】虚弹 BLANKFIRE：一张桌子、一把枪、一句不能信的话」。
+3. 站点链接已验证公开可访问；若云端联机在提交前调通，请同步更新 5.9 与第七节第 1 条。
+4. 特别提示：参赛成员需在初赛截止前完成天池实名认证与阿里云大学生认证，否则取消获奖资格。
+-->
+
+</section>
+
+
+    <footer class="article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/three.js/">Three.js</a>
+        
+            <a href="/tags/agent/">Agent</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            Last updated on Dec 01, 2026 19:35 CST
+        </span>
+    </section></footer>
+
+
+    
+</article>
+
+    
+
+    
+
+     
+    
+    
+    <script src='//unpkg.com/@waline/client@v2/dist/waline.js'></script>
+<link href='//unpkg.com/@waline/client@v2/dist/waline.css' rel='stylesheet'/>
+<div id="waline" class="waline-container"></div>
+<style>
+    .waline-container {
+        background-color: var(--card-background);
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow-l1);
+        padding: var(--card-padding);
+        --waline-font-size: var(--article-font-size);
+    }
+    .waline-container .wl-count {
+        color: var(--card-text-color-main);
+    }
+</style><script>
+    
+    Waline.init({"dark":"html[data-scheme=\"dark\"]","el":"#waline","emoji":["https://npm.elemecdn.com/@waline/emojis@1.1.0/bilibili","https://npm.elemecdn.com/@waline/emojis@1.1.0/bmoji","https://npm.elemecdn.com/@waline/emojis@1.1.0/weibo"],"lang":"zh-CN","locale":{"admin":"站长","placeholder":null,"sofa":"还没有人评论哦！快来抢沙发吧~"},"placeholder":"欢迎留下宝贵的评论！","requiredMeta":["name","email","url"],"serverURL":"https://blog-waline-f2nc4salg-demons-kiritos-projects.vercel.app/","visitor":false});
+</script>
+
+
+
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 随.
+    </section>
+    
+    <section class="powerby">
+        Built with <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> <br />
+        Theme <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="3.26.0">Stack</a></b> designed by <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a>
+    </section>
+</footer>
+
+
+    
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    
+    <div class="pswp__bg"></div>
+
+    
+    <div class="pswp__scroll-wrap">
+
+        
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                
+                
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
+                defer
+                >
+            </script><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
+            ><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
+            >
+
+            </main>
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+
+    </body>
+</html>
