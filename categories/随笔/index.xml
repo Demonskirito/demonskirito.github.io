@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>随笔 on 念云的博客</title>
+        <link>https://demonskirito.github.io/categories/%E9%9A%8F%E7%AC%94/</link>
+        <description>Recent content in 随笔 on 念云的博客</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <copyright>随.</copyright>
+        <lastBuildDate>Tue, 01 Dec 2026 22:48:19 +0800</lastBuildDate><atom:link href="https://demonskirito.github.io/categories/%E9%9A%8F%E7%AC%94/index.xml" rel="self" type="application/rss+xml" /><item>
+        <title>十天Agent协作复盘-虚弹BLANKFIRE</title>
+        <link>https://demonskirito.github.io/p/%E5%8D%81%E5%A4%A9agent%E5%8D%8F%E4%BD%9C%E5%A4%8D%E7%9B%98-%E8%99%9A%E5%BC%B9blankfire/</link>
+        <pubDate>Tue, 01 Dec 2026 22:48:19 +0800</pubDate>
+        
+        <guid>https://demonskirito.github.io/p/%E5%8D%81%E5%A4%A9agent%E5%8D%8F%E4%BD%9C%E5%A4%8D%E7%9B%98-%E8%99%9A%E5%BC%B9blankfire/</guid>
+        <description>&lt;h1 id=&#34;十天和-agent-一起把一张牌桌做成一款游戏&#34;&gt;十天，和 Agent 一起把一张牌桌做成一款游戏
+&lt;/h1&gt;&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;虚弹 BLANKFIRE 开发复盘&lt;/strong&gt;｜2026.11.21 → 11.30&lt;/p&gt;
+&lt;p&gt;一个人、一个 AI 编程 Agent、零美术资产、零后端框架。十天后桌上多了一款能公网访问、有确定性引擎、有信念搜索 AI、有 11 万局平衡实验、有 142 项测试撑着的原创 3D 博弈游戏。&lt;/p&gt;
+&lt;p&gt;这篇文章不复述游戏玩法，只讲两件事：&lt;strong&gt;这十天我是怎么用 Agent 的&lt;/strong&gt;，以及&lt;strong&gt;项目的开发与优化到底做了什么&lt;/strong&gt;。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;项目&lt;/th&gt;
+&lt;th&gt;结果&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;周期&lt;/td&gt;
+&lt;td&gt;10 天（11/21 立项 → 11/30 部署与提交）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;主会话&lt;/td&gt;
+&lt;td&gt;275 轮用户消息，其中 178 条为真实指令（其余为上下文压缩与技能加载）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;代码规模&lt;/td&gt;
+&lt;td&gt;19,742 行 TypeScript，运行时依赖只有 &lt;code&gt;three&lt;/code&gt; 一个包&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;工程验证&lt;/td&gt;
+&lt;td&gt;142 项测试全过、类型检查干净、生产构建 1.3 MB（JS gzip 264.48 kB）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;实验规模&lt;/td&gt;
+&lt;td&gt;112,824 局同种子配对模拟&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;自研工具&lt;/td&gt;
+&lt;td&gt;3 款 Qoder 插件（9 技能 + 7 技能 + 配乐导演）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;交付&lt;/td&gt;
+&lt;td&gt;Qoder Sites 公网可访问：&lt;a class=&#34;link&#34; href=&#34;https://blankfire-b0hlotsmwop.qoder.zone&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;https://blankfire-b0hlotsmwop.qoder.zone&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-hero.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;最终实机：骷髅庄家、悬浮双手、砖墙房间、哥特铜框 HUD 与程序化牌桌&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;引子这不是一篇ai-一键生成游戏的文章&#34;&gt;引子：这不是一篇「AI 一键生成游戏」的文章
+&lt;/h2&gt;&lt;p&gt;先说结论，避免误读：&lt;strong&gt;这十天里，Agent 没有替我做决定，它替我把决定执行到底，并且逼我学会把决定写清楚。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;真正花时间的不是写代码，是三件事：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;把「感觉不对」翻译成「可验收的指令」&lt;/strong&gt;。「这人物像站在板凳上」「枪穿模了」「道具用完还浮在空中」——这些大白话要变成 Agent 能一次做对的约束，中间隔了几十轮返工。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;建立自证机制&lt;/strong&gt;。Agent 说「已完成」不算完成，要它自己开浏览器玩一遍、出六视角截图、跑测试、给数据。我最早没要求这个，代价是连续三天在修它「做完」但其实没做过的东西。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;把踩过的坑固化成工具与文档&lt;/strong&gt;，让下一轮不再重复。这三件事最后沉淀成了三款自研插件和一份 43.7 KB 的重建方案。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;下面按时间线和方法论两条线展开。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;一十天时间线&#34;&gt;一、十天时间线
+&lt;/h2&gt;&lt;h3 id=&#34;day-01121选题就先跑了一整天的调研&#34;&gt;Day 0（11/21）：选题就先跑了一整天的调研
+&lt;/h3&gt;&lt;p&gt;起点其实不是游戏。我最初想做的是「调用 Agent API 的项目」，纠结要不要用 localStorage 存访客的 key 来免掉注册和数据库。Agent 帮我确认了 BYO Key 可行、目标托管在 Qoder Sites；但我接着让它爬了天池竞赛的作品发布页，把含金量高的项目挑出来对比，得出的结论是：&lt;strong&gt;我手头这几个方向（简历工具、AI 音乐、肉鸽、API Key 池）都够不上别人&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;那天下午我否掉了四个方向，最后定的是「恶魔轮盘」类诈唬博弈的网页版。定下来之后我没有让它立刻开工，而是先要求：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;「你准备怎么做这个类型的游戏，和我说一下你的规划（人机如何设置、玩法怎么设置、联机怎么设置、准备做什么类型的欺诈游戏）」&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;规划确认后才开工，技术选型定为 three.js，玩法核心定为「诈唬（虚张声势）」。&lt;strong&gt;「先调研、再评审、再规划、最后开工」是这十天一直保持的节奏&lt;/strong&gt;——这比直接说「做个游戏」省下的返工，比后面任何一次优化都多。&lt;/p&gt;
+&lt;h3 id=&#34;day-11122装上自己造的插件然后被现实打脸&#34;&gt;Day 1（11/22）：装上自己造的插件，然后被现实打脸
+&lt;/h3&gt;&lt;p&gt;第一天就把自研的 &lt;code&gt;threejs-game-studio&lt;/code&gt; 插件装进了项目，要求「优化建模和操作，让氛围更紧张」。插件跑完，Agent 报告完成。我打开一看：太暗、看不清桌面、交互一坨、对面人物像纸糊的、道具全是卡片、枪在天上飞。&lt;/p&gt;
+&lt;p&gt;第二天的画面是这样的：&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-day2-before.jpg&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;11/22 的早期版本：礼帽稻草人、卡片式宣告、扁平桌面与摆件（已被完全替换）&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;那天开始出现这十天最重要的一句话：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;「你真的尝试玩了你改后的内容吗，这枪都穿模了」&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;从这一刻起，验收标准从「Agent 说做完了」改成了「我自己玩一遍，它自己也要玩一遍」。&lt;/p&gt;
+&lt;h3 id=&#34;day-23112324bug-密集期也是约束成型期&#34;&gt;Day 2–3（11/23–24）：Bug 密集期，也是约束成型期
+&lt;/h3&gt;&lt;p&gt;这两天几乎全是返工：枪穿模且悬浮偏左、道具用完不消失、鼠标点击区重叠导致误点、锯子打出 3 点伤害（应为 2）、放大镜能看两个小回合（泄密）、第二局卡死、手铐看不出拷在手上、血量判定在弹药用尽时提前结算。&lt;/p&gt;
+&lt;p&gt;关键的转变是我不再逐条报 bug，而是开始&lt;strong&gt;给 Agent 定长期规矩&lt;/strong&gt;：信息防火墙（场景/UI/AI/联机只能拿 &lt;code&gt;viewFor&lt;/code&gt;、&lt;code&gt;publicLog&lt;/code&gt;、&lt;code&gt;legalActions&lt;/code&gt;）、不引入任何第三方素材、禁止把 canvas 数据 POST 到外部地址、无头 Edge 做真实点击 QA、沟通用大白话先给结论、删除 scratch 文件要先确认。这些约束后来一直跟着项目，跨越了几十次上下文压缩。&lt;/p&gt;
+&lt;h3 id=&#34;day-41125分工作空间并行--用实验改规则&#34;&gt;Day 4（11/25）：分工作空间并行 + 用实验改规则
+&lt;/h3&gt;&lt;p&gt;这一天做了两件有分量的事。&lt;/p&gt;
+&lt;p&gt;一是&lt;strong&gt;并行&lt;/strong&gt;：「另一个进程在优化规则使胜率靠近 50%，这里能单独出来一个工作空间优化建模和动作吗」——于是开了 &lt;code&gt;blankfire-action&lt;/code&gt; 工作空间，规则平衡和建模动作互不干扰地推进。&lt;/p&gt;
+&lt;p&gt;二是&lt;strong&gt;公平性研究&lt;/strong&gt;：我要求随机生成弹仓、随机发放道具、模拟双方不同策略、记录每种道具的胜率贡献、统计先后手胜率。结果先手压倒性占优。我追问「是因为欺诈方式的问题吗」，Agent 排查后确认根因是「每个小轮开始都由同一人先开」，而非诈唬机制。改成交替先手后，先手胜率从 71.75% 收敛到 51.38%（95% 区间覆盖 50%）。累计跑了 112,824 局、0 局未完成。&lt;/p&gt;
+&lt;p&gt;我否掉了「+1 血」这类拍脑袋的补偿方案，坚持往简单的规则改。&lt;strong&gt;参数可以交给 Agent 调，但规则取舍必须我自己拍板&lt;/strong&gt;——这是这十天最清晰的一条人机边界。&lt;/p&gt;
+&lt;h3 id=&#34;day-51126加载性能与节奏&#34;&gt;Day 5（11/26）：加载、性能与节奏
+&lt;/h3&gt;&lt;p&gt;「我试玩了一把有点卡卡的，要不要做个预加载，还是你有更好的方案，深度考虑后再给我答案」——这类要求我给 Agent 的最后一句通常是「先别动手，给方案」。最终落地的是九阶段异步初始化、逐阶段让出主线程、&lt;code&gt;compileAsync&lt;/code&gt; 与 shader 预热、分阶段首屏进度、零外部资源、WebGL 失败直接降级不等加载；配合几何/材质/纹理三级缓存、按材质合批、道具与弹壳对象池。&lt;/p&gt;
+&lt;p&gt;同日还修了 AI 操作过快（人类反应不过来）、提示文字重复跳多次、弹夹从木板改为双弹夹平放叠牌。&lt;/p&gt;
+&lt;h3 id=&#34;day-68112729头骨重建翻车两次然后换了协作方式&#34;&gt;Day 6–8（11/27–29）：头骨重建翻车两次，然后换了协作方式
+&lt;/h3&gt;&lt;p&gt;这是十天里代价最大、也最值钱的一段。&lt;/p&gt;
+&lt;p&gt;我要求「分多个 agent 考察素材、至少 5 个以上」还原一个恶魔头骨。两次重建都失败了，Agent 交出来的东西「比原来还拉」，还烧掉大量 token。我当时的原话是：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;「这是啥？你的是什么？为什么做这么久做了个比原来还拉的」&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;于是停下来，改成先出文档：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;「出一个重建模型的文档 md，具体规划所有细节和子 agent 的使用，然后我们再一步一步确定实施」&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;于是有了 &lt;code&gt;docs/demon-skull-rebuild.md&lt;/code&gt;（43.7 KB，8 个阶段、6 类子代理、逐项几何规格），以及后面一系列带编号的任务书：Task 01 牙齿系统、Task 02 面部骨骼、Task 03 头颅与角、砖墙 5 个 Task、服装阶段 2.7 / 2.8 / 2.9、双手阶段 3.1 / 3.2 / 3.3……&lt;/p&gt;
+&lt;p&gt;每份任务书都有三个固定部分：&lt;strong&gt;只允许改什么、必须冻结什么、怎么验收&lt;/strong&gt;。比如：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;「必须继续保护：&lt;code&gt;demon.skull.phase3&lt;/code&gt;、&lt;code&gt;demon.horns.phase3&lt;/code&gt;、&lt;code&gt;demon.teeth.phase3&lt;/code&gt;、&lt;code&gt;demon.eye.left&lt;/code&gt;、&lt;code&gt;demon.eye.right&lt;/code&gt;」&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;从「大白话吐槽」升级到「带保护范围的结构化任务书」，是这十天方法论上真正的分水岭。后面所有复杂改造都按这个模板走，返工率明显下降。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-model-sheet.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;阶段验收九宫格：正面 / 斜侧 / 侧面 / 背部 / 牙列 / 高领 / 双手 / 怀表，图上带保护签名与实时 draw call、三角形统计&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;排查「衣服像透视了一样」时，Agent 做了 X 光式的分层诊断图，把躯干、外套、线框叠在一起定位问题——这类「先给证据再改」的动作，在早期是不存在的。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-xray.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;X 光诊断：绿色躯干与红色外套线框叠加，用于定位服装透视与几何穿插&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;day-91129音频氛围与拟人细节&#34;&gt;Day 9（11/29）：音频、氛围与拟人细节
+&lt;/h3&gt;&lt;p&gt;用自研的 &lt;code&gt;game-score-director&lt;/code&gt; 插件，一句 &lt;code&gt;/score 赌博桌面对面，玩家感受着自己的心跳和扣动扳机的紧张感，昏暗的房间只有一个明晃晃的灯泡左右摇摆&lt;/code&gt; 生成循环 BGM，本地 OGG 落进项目；音效 10 类全部由 Web Audio 程序化合成。&lt;/p&gt;
+&lt;p&gt;同一天修了人机举枪时双手交换、开火时手缩进身体、白灯改暖色戏剧光、遮罩造成的朦胧感，以及反复到近乎苛刻的双手姿态：「图片是内扣，你的明显是外扣」「我让你把左右手换一下，你在干嘛」「把手移到他们各自的红框中」。&lt;/p&gt;
+&lt;h3 id=&#34;day-101130ui-定稿部署如实收尾&#34;&gt;Day 10（11/30）：UI 定稿、部署、如实收尾
+&lt;/h3&gt;&lt;p&gt;UI 走的是「先生成预览给我看，我允许了你再在局内做」的流程，最终把右上角按钮、左上角比分与轮数、质疑筹码全部统一成哥特铜框风格，去掉了常驻提示和会话记录。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-ui-preview.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;UI 概念预览：提交到游戏内之前的样式评审稿&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;部署到 Qoder Sites 时，云端联机的 Edge Function 从 &lt;code&gt;permission denied&lt;/code&gt; 一路排到「平台注入 SDK 替代 anonymous adapter → 墓碑行删除 → &lt;code&gt;createSiteContext&lt;/code&gt; 读走请求体」。截至提交时线上仍以单人对局为主，我没有把它写成「联机已上线」。最后把默认档设为干净档，并让 Agent 输出了一份完整的技术含金量总结用于申报。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;二我怎么用-agent五个阶段的方法演进&#34;&gt;二、我怎么用 Agent：五个阶段的方法演进
+&lt;/h2&gt;&lt;p&gt;把十天的指令形态摊开看，是一条很清楚的曲线。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;阶段&lt;/th&gt;
+&lt;th&gt;我的指令形态&lt;/th&gt;
+&lt;th&gt;Agent 的交付形态&lt;/th&gt;
+&lt;th&gt;主要问题&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;1&lt;/td&gt;
+&lt;td&gt;一句话需求 + 模糊形容&lt;/td&gt;
+&lt;td&gt;「已完成」+ 文字自述&lt;/td&gt;
+&lt;td&gt;说完成但没真做&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;2&lt;/td&gt;
+&lt;td&gt;大白话报错 + 截图 + 参考视频&lt;/td&gt;
+&lt;td&gt;逐条补丁&lt;/td&gt;
+&lt;td&gt;修一个坏两个&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;3&lt;/td&gt;
+&lt;td&gt;先要方案、再批准动手&lt;/td&gt;
+&lt;td&gt;多方案对比 + 影响分析&lt;/td&gt;
+&lt;td&gt;方案与实机不一致&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;4&lt;/td&gt;
+&lt;td&gt;带编号的结构化任务书 + 冻结清单&lt;/td&gt;
+&lt;td&gt;阶段产物 + 验收截图&lt;/td&gt;
+&lt;td&gt;复杂改造易越界&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;5&lt;/td&gt;
+&lt;td&gt;插件化方法 + 并行工作空间 + 自证数据&lt;/td&gt;
+&lt;td&gt;可执行、可回归、可复盘&lt;/td&gt;
+&lt;td&gt;基本稳定&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;21-先造工具再造作品&#34;&gt;2.1 先造工具，再造作品
+&lt;/h3&gt;&lt;p&gt;我没有一上来就让 Agent 写游戏，而是先调研市场上成熟的插件和获奖作品的方法论，把它固化成 Qoder 插件，再用这些插件反过来开发游戏。最终三款：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;threejs-game-studio&lt;/code&gt; 0.1.0&lt;/strong&gt;：9 个技能、85 个文件、30 项自测全 PASS。覆盖导演、AAA 图形、玩法系统、UI 设计、QA 发布、调试性能等角色，把「什么样的游戏算做完」写成了可执行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;threejs-scene-modeling-forge&lt;/code&gt; 1.0.0&lt;/strong&gt;：7 技能 + 2 子代理 + 六条铁律，专管程序化建模的增量约束与验收。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;game-score-director&lt;/code&gt; 0.2.0&lt;/strong&gt;：本地 MCP 合成 + A/B/C 试听，产出循环 BGM。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;好处是方法论不再依赖我每次重新措辞&lt;/strong&gt;：插件一加载，验收标准、性能预算、证据要求就自动在场。这是把「人的经验」变成「Agent 的上下文」最省力的一种方式。&lt;/p&gt;
+&lt;h3 id=&#34;22-让-agent-自证而不是自述&#34;&gt;2.2 让 Agent 自证，而不是自述
+&lt;/h3&gt;&lt;p&gt;早期最大的浪费来自「它说做完了」。后来形成固定要求：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;真实玩一遍&lt;/strong&gt;：用 &lt;code&gt;playwright-core&lt;/code&gt; 驱动无头 Edge 做真实鼠标点击，而不是读代码推断；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;多视角截图&lt;/strong&gt;：正面、斜侧、侧面、近景、游戏内实机，六视角起；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;数据说话&lt;/strong&gt;：draw call、三角形数、构建体积、胜率、测试通过数；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;保护签名&lt;/strong&gt;：头骨定稿后记录几何签名 &lt;code&gt;9848ecb5&lt;/code&gt;，后续阶段一旦改动立刻可比对；掌心朝向用向量值 0.900 / 0.906 校验，不靠「看着差不多」。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-skull.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;头骨正面特写：眉弓、眼窝、鼻腔与逐颗独立建模的牙列&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-hands.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;悬浮骷髅手细节：腕骨簇、外露掌骨、三节指骨与关节球&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;23-并行与分工&#34;&gt;2.3 并行与分工
+&lt;/h3&gt;&lt;p&gt;复杂任务我不让一个会话硬扛：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;工作空间并行&lt;/strong&gt;：规则平衡与建模动作拆到不同工作空间，避免互相覆盖；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;子代理分工&lt;/strong&gt;：头骨按牙齿 / 面部骨骼 / 头颅与角拆 Task，砖墙按几何立体化 / 破损风化 / 材质光照 / 护墙板 / 工业管线拆 5 个 Task；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;每个子任务自带边界&lt;/strong&gt;：「不允许重新生成整个头骨」「不得擅自修改其他已完成对象」「保留原有灯光结构，不靠加亮度弥补材质」。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;没有边界的多 agent 分工会变成多头乱改——11/27 那两次失败就是这个原因。&lt;/p&gt;
+&lt;h3 id=&#34;24-把约束写进记忆而不是每次重说&#34;&gt;2.4 把约束写进记忆，而不是每次重说
+&lt;/h3&gt;&lt;p&gt;十天里会话被上下文压缩了几十次（日志里满是 &amp;ldquo;This session is being continued&amp;rdquo;）。项目之所以没跑偏，是因为硬约束一开始就写进了项目 memory 和文档：全程序化离线、零第三方素材、信息防火墙、禁止外泄 canvas、无头浏览器 QA、大白话沟通、删除文件需确认。&lt;strong&gt;每次压缩后，约束由文件带回，而不是靠我在新会话里重打一遍。&lt;/strong&gt;&lt;/p&gt;
+&lt;h3 id=&#34;25-我保留的权力&#34;&gt;2.5 我保留的权力
+&lt;/h3&gt;&lt;p&gt;Agent 负责执行、搜索、生成、测试、出证据；下面这些始终是我拍板：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;玩法方向与美术取向（选诈唬博弈、选哥特铜框、选程序化几何而非拟真 GLB）；&lt;/li&gt;
+&lt;li&gt;规则取舍（否掉「+1 血」，选择交替先手）；&lt;/li&gt;
+&lt;li&gt;什么算「好看」、什么算「能玩」；&lt;/li&gt;
+&lt;li&gt;什么时候停手（「我觉得可以了，能将已经弄好的建模弄到游戏里了吗」）；&lt;/li&gt;
+&lt;li&gt;对外表述的诚实边界（联机未调通就不写已上线）。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;三开发与优化具体做了什么&#34;&gt;三、开发与优化，具体做了什么
+&lt;/h2&gt;&lt;h3 id=&#34;31-规则引擎与信息防火墙&#34;&gt;3.1 规则引擎与信息防火墙
+&lt;/h3&gt;&lt;p&gt;纯 TypeScript 确定性引擎，不依赖 DOM / Three.js / 浏览器；不用 &lt;code&gt;Math.random()&lt;/code&gt;，随机全部由 &lt;code&gt;(seed, counter)&lt;/code&gt; 派生，状态可复制、可重放、可单测；日志用不可变链表，追加 O(1)，AI 搜索克隆状态时共享历史指针。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;信息防火墙是硬约束&lt;/strong&gt;：AI、HUD、场景、联机客户端只能消费 &lt;code&gt;PublicView&lt;/code&gt;、&lt;code&gt;publicLog()&lt;/code&gt;、&lt;code&gt;legalActions()&lt;/code&gt;；真实弹序、种子、逆变器结果不进入前端公开视图；场景层甚至不自行判断合法性，只把引擎给出的合法动作原样传回。这不是「能联机」的问题，而是&lt;strong&gt;从结构上防止客户端偷看、篡改和推演私有信息&lt;/strong&gt;。&lt;/p&gt;
+&lt;h3 id=&#34;32-ai强在不偷看&#34;&gt;3.2 AI：强在不偷看
+&lt;/h3&gt;&lt;p&gt;三档 AI 是三种决策模型，不是难度滑块：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;莽夫&lt;/strong&gt;：概率阈值，只看下一发，不宣告；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;算客&lt;/strong&gt;：信念搜索 + Expectimax，把未知弹序当不放回抽样，按对手最坏情况评估；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;骗子&lt;/strong&gt;：在搜索上叠加 Softmax 对手模型，统计玩家历史质疑率，模拟会犯错、会被试探的真人。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;关键工程点：AI 不读引擎真实状态，20,000 节点预算 + 记忆化去重 + 超预算启发式回退；血量被隐藏时对候选血量分别搜索取平均，而不是假装看得见；同种子同公开局面必须下同一手，并有隐私边界测试守着。&lt;/p&gt;
+&lt;h3 id=&#34;33-公平性用实验改规则不靠手感&#34;&gt;3.3 公平性：用实验改规则，不靠手感
+&lt;/h3&gt;&lt;p&gt;112,824 局同种子配对实验，覆盖随机弹仓、随机发放道具、多策略矩阵、先后手与质疑策略交叉。定位到「每个小轮同一人先开」是主因，排除「诈唬机制」假设；改为交替先手后先手胜率 71.75% → 51.38%（95% 区间覆盖 50%）。七件道具逐一做了同种子配对胜率贡献分析，动作验收要求「必须落桌 / 贴腕」，不允许凭空消失。&lt;/p&gt;
+&lt;h3 id=&#34;34-建模从稻草人到-the-hollow-dealer&#34;&gt;3.4 建模：从「稻草人」到 The Hollow Dealer
+&lt;/h3&gt;&lt;p&gt;全程序化、无外部模型与贴图：哥特牌桌、砖墙与护墙板、保险柜、书架、烛台；庄家为冻结恶魔头骨（22 颗独立牙、四角、挖空眼窝）+ 空心悬浮维多利亚礼服 + 两只独立悬浮骨架手；左轮、双弹夹、平放叠牌、七件道具、筹码、弹壳、程序化 CanvasTexture 贴图。&lt;/p&gt;
+&lt;p&gt;重建流程是 8 阶段 + 6 类子代理，配置文件 43.7 KB；每阶段有冻结清单、保护签名、六视角验收图。砖墙从「贴图平面」改为真实几何起伏、砖缝深度、边缘倒角与自然风化，护墙板改为有厚度的实体结构。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-table.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;牌桌近景：双弹夹、平放叠牌、道具与桌面物件&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;35-交互与-ui&#34;&gt;3.5 交互与 UI
+&lt;/h3&gt;&lt;p&gt;&lt;strong&gt;主路径是点桌子，不是一排按钮&lt;/strong&gt;：点对面开枪、点自己开枪、点桌角道具、点弹匣宣告。桌子加长后误点变多，于是扩大命中区、做鼠标分区；宣告从卡片改成非按钮式的弹出面板；去掉菱形框与引导线；血量用桌沿筹码堆表示，掉命把筹码推下桌；已发射弹用不同颜色弹壳留在桌上，逼玩家自己记忆。&lt;/p&gt;
+&lt;p&gt;后期统一为哥特铜框按钮与记分牌，质疑量收敛成一枚筹码图标，删掉所有常驻提示与会话记录；桌面、390×844 竖屏、844×390 横屏三套都做过实机 QA。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-declare.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;举枪、宣告面板与开火反馈&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/bf-blog-mobile.png&#34;
+	
+	
+	
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;390×844 竖屏：宣告 / 质疑面板与响应式布局&#34;
+	
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;36-加载与性能&#34;&gt;3.6 加载与性能
+&lt;/h3&gt;&lt;p&gt;九阶段异步初始化逐阶段让出主线程，&lt;code&gt;compileAsync&lt;/code&gt; 与 shader 预热，首屏分阶段进度反馈；零外部资源、WebGL 失败不等待直接降级到键盘路径；几何/材质/纹理三级缓存、静态网格按材质合批、道具与弹壳对象池、共享资源释放保护。探针复跑覆盖首用尖峰、连续三局资源占用与完整回归。最终实机 QA 约 185 draw call / 393,460 三角形，生产构建 1.3 MB。&lt;/p&gt;
+&lt;h3 id=&#34;37-音频与氛围&#34;&gt;3.7 音频与氛围
+&lt;/h3&gt;&lt;p&gt;10 类程序化音效（枪声、退壳、道具、UI、命中、筹码等），实弹与空包弹用不同延迟和音色；本地 OGG 循环 BGM 带淡入；心跳周期随张力变化、滴水声受控随机；音乐/音效/心跳/滴水共用静音开关，回菜单与重开时清理音源和定时器避免叠音；白灯改暖色戏剧光，决策机位与压迫机位平滑切换。&lt;/p&gt;
+&lt;h3 id=&#34;38-联机与部署&#34;&gt;3.8 联机与部署
+&lt;/h3&gt;&lt;p&gt;服务端权威，客户端只提交动作；HTTP 轮询换来零运行时依赖；5 位去混淆房间码、16 字节随机 token 认座、请求体限制、动作白名单、限流、协议版本校验、90 秒不上线判负、30 分钟闲置回收；服务端不下发种子与弹序。&lt;/p&gt;
+&lt;p&gt;部署排障是一条完整链路：Edge Function &lt;code&gt;permission denied&lt;/code&gt; → 改用平台注入的 &lt;code&gt;createDatabaseClient()&lt;/code&gt; SDK → 清理墓碑行 → 定位 &lt;code&gt;createSiteContext&lt;/code&gt; 读走请求体。截至提交时线上以单人对局为主，这点在交付说明里如实标注。&lt;/p&gt;
+&lt;h3 id=&#34;39-验收体系&#34;&gt;3.9 验收体系
+&lt;/h3&gt;&lt;p&gt;142 项测试、31 个套件、0 失败；TypeScript 严格检查通过；无头 Edge 真实点击；六视角/九宫格截图；构建体积与 draw call 实测；胜率模拟报告。&lt;strong&gt;「不靠 AI 自己说好看」是这套体系的唯一原则。&lt;/strong&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;四真实的返工清单&#34;&gt;四、真实的返工清单
+&lt;/h2&gt;&lt;p&gt;这部分我特意留着，因为它比成果列表更能说明「和 Agent 协作到底难在哪」。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;现象&lt;/th&gt;
+&lt;th&gt;根因&lt;/th&gt;
+&lt;th&gt;处理&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;枪穿模、悬浮偏左、宣告前不在桌上&lt;/td&gt;
+&lt;td&gt;缺少「谁开枪谁持枪」的状态约束&lt;/td&gt;
+&lt;td&gt;把持枪路径绑到回合状态，枪默认落桌&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;道具用完仍浮在空中&lt;/td&gt;
+&lt;td&gt;只有生成没有回收&lt;/td&gt;
+&lt;td&gt;加对象池回收与使用动画落点&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;点击区大面积重叠、频繁误点&lt;/td&gt;
+&lt;td&gt;桌子短、命中区未分区&lt;/td&gt;
+&lt;td&gt;加长桌面 + 扩大命中区 + 鼠标分区&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;锯子造成 3 点伤害&lt;/td&gt;
+&lt;td&gt;伤害计算重复叠加&lt;/td&gt;
+&lt;td&gt;修伤害管线，补齐回归测试&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;放大镜能看两个小回合&lt;/td&gt;
+&lt;td&gt;效果作用域写错，等于泄密&lt;/td&gt;
+&lt;td&gt;收窄为「只看自己一发」且不公开&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;第二局卡死、弹药用尽按血量判输赢&lt;/td&gt;
+&lt;td&gt;轮次状态与终局条件错误&lt;/td&gt;
+&lt;td&gt;修状态机，明确只有质疑方猜错才受罚&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;服装像透视&lt;/td&gt;
+&lt;td&gt;躯干与外套几何叠层未清理&lt;/td&gt;
+&lt;td&gt;X 光分层诊断后移除躯干实体，改空心礼服&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;头骨两次重建失败、越改越差&lt;/td&gt;
+&lt;td&gt;多 agent 无边界、无阶段验收&lt;/td&gt;
+&lt;td&gt;先写 43.7 KB 重建文档，再分阶段带冻结清单实施&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;双手外扣 / 左右手没换 / 位置偏离&lt;/td&gt;
+&lt;td&gt;姿态描述不可量化&lt;/td&gt;
+&lt;td&gt;用参考图 + 掌心朝向向量 + 红框位置验收&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;提示文字重复跳多次&lt;/td&gt;
+&lt;td&gt;事件重复触发&lt;/td&gt;
+&lt;td&gt;收敛事件源，只保留必要反馈&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;规律很清楚&lt;/strong&gt;：早期的问题几乎都是「Agent 没有真的玩过」，后期的问题几乎都是「描述不够可验收」。前者靠自证机制解决，后者靠任务书模板解决。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;五数据总览&#34;&gt;五、数据总览
+&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;维度&lt;/th&gt;
+&lt;th&gt;数值&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;代码&lt;/td&gt;
+&lt;td&gt;19,742 行 TypeScript，&lt;code&gt;src/scene/props.ts&lt;/code&gt; 单文件约 11,316 行&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;依赖&lt;/td&gt;
+&lt;td&gt;运行时仅 &lt;code&gt;three ^0.187.0&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;构建&lt;/td&gt;
+&lt;td&gt;1.3 MB；JS 935.90 kB / gzip 264.48 kB；CSS 35.06 kB / gzip 9.14 kB；OGG 302 kB&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;测试&lt;/td&gt;
+&lt;td&gt;142 项全过，31 套件 0 失败&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;渲染&lt;/td&gt;
+&lt;td&gt;约 185 draw call / 393,460 三角形（最终实机 QA）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;AI&lt;/td&gt;
+&lt;td&gt;20,000 节点搜索预算，三档决策模型&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;平衡实验&lt;/td&gt;
+&lt;td&gt;112,824 局，0 局未完成；先手 71.75% → 51.38%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;建模流程&lt;/td&gt;
+&lt;td&gt;43.7 KB 重建方案，8 阶段 + 6 类子代理，保护签名 &lt;code&gt;9848ecb5&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;自研插件&lt;/td&gt;
+&lt;td&gt;3 款；主力插件 9 技能 / 85 文件 / 30 项自测 PASS&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;实机覆盖&lt;/td&gt;
+&lt;td&gt;桌面、竖屏、横屏三套 QA&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;六沉淀下来下次还能用的东西&#34;&gt;六、沉淀下来、下次还能用的东西
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;先评审再开工&lt;/strong&gt;：让 Agent 出规划、出方案、出竞品对比，批准后才动手。省下的返工最多。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;把方法论做成插件&lt;/strong&gt;：一次写好验收标准，之后每次自动在场，不必重复措辞。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;要求自证&lt;/strong&gt;：真实点击、多视角截图、可量化数据，替代「已完成」三个字。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;复杂任务先写文档再拆 Task&lt;/strong&gt;：明确「只改什么 / 冻结什么 / 怎么验收」，多 agent 才不会互相破坏。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;约束写进 memory 与文档&lt;/strong&gt;：上下文会被压缩几十次，靠文件带回比靠人重说可靠。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;参数交给 Agent，取舍留给自己&lt;/strong&gt;：数值、几何、测试可以外包；玩法方向、规则取舍、美术判断、诚实边界不行。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;保留一条降级路径&lt;/strong&gt;：WebGL 不可用时键盘仍能玩完整局，这类兜底在演示时比漂亮画面更救命。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;如实标注未完成&lt;/strong&gt;：不把「本地跑通」写成「已上线」，短期吃亏，长期省事。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;七边界与没做完的事&#34;&gt;七、边界与没做完的事
+&lt;/h2&gt;&lt;p&gt;诚实交代，不做过度承诺：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;云端联机&lt;/strong&gt;：本地服务端权威房间完整跑通；公开站点的 Edge Function 后端在提交时仍在联调，线上以单人对局为主。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;素材口径&lt;/strong&gt;：角色、场景、道具、贴图与事件音效全部程序化生成；BGM 是本项目用配乐导演插件产出的本地 OGG，不是外部商业素材。调研时下载的左轮模型仅作参考，从未进入游戏资产。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;美术取向&lt;/strong&gt;：是「读得懂、有雕塑感」的程序化几何，不是照片级拟真——零外部素材约束下的主动取舍。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;联机协议&lt;/strong&gt;：HTTP 轮询而非 WebSocket，换来零依赖与一行命令起服，代价是一次轮询间隔的延迟。&lt;/li&gt;
+&lt;li&gt;技术复杂度本身不是目标；这套东西真正的价值是&lt;strong&gt;可复现、可回归、可交付&lt;/strong&gt;。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;尾声&#34;&gt;尾声
+&lt;/h2&gt;&lt;p&gt;十天前我在纠结「要不要用 localStorage 存 API key」，十天后桌上坐着一个骷髅庄家，等我说下一发是实弹还是虚弹。&lt;/p&gt;
+&lt;p&gt;中间是上百次「你真的玩过吗」「这枪穿模了」「为什么做这么久反而更差了」的往返。最后留下的不是一堆功能，而是一套能自证的东西：有 11 万局模拟撑着的公平性、有信息防火墙管着的 AI、有 43.7 KB 方案管着的建模流程、有 142 项测试守着的工程闭环，以及一条我自己的经验——&lt;strong&gt;和 Agent 协作的水平，取决于我能把「不对」说得多清楚。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;👉 试玩：https://blankfire-b0hlotsmwop.qoder.zone&lt;/p&gt;
+&lt;hr&gt;
+&lt;!--
+发布说明：
+1. 本文图片托管于 GitHub 图床（仓库 Demonskirito/img-bed，jsDelivr CDN 前缀
+   https://cdn.jsdelivr.net/gh/Demonskirito/img-bed@main/img/），与 PicGo 的 GitHub 上传器产出格式一致。
+   新上传文件 CDN 首次访问可能回源预热，若个别图暂未显示，稍等数分钟刷新即可。
+2. 文中「迭代前」配图为 11/22 早期版本，已明确标注为已弃用，勿误认为当前画面。
+3. 数据以 11/30 最终交付为准；早期阶段测得的 draw call / 测试数与本文不同，属不同时间点测量。
+4. 博客为技术复盘，不含参赛信息；参赛提交用的作品介绍另见《虚弹BLANKFIRE-参赛作品介绍.md》。
+--&gt;
+</description>
+        </item>
+        
+    </channel>
+</rss>
