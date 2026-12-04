@@ -7,7 +7,335 @@
         <generator>Hugo -- gohugo.io</generator>
         <language>en-us</language>
         <copyright>随.</copyright>
-        <lastBuildDate>Tue, 01 Dec 2026 22:48:19 +0800</lastBuildDate><atom:link href="https://demonskirito.github.io/index.xml" rel="self" type="application/rss+xml" /><item>
+        <lastBuildDate>Fri, 04 Dec 2026 22:05:41 +0800</lastBuildDate><atom:link href="https://demonskirito.github.io/index.xml" rel="self" type="application/rss+xml" /><item>
+        <title>从零到一：我如何开发出一套 Agent-SRC 挖掘系统</title>
+        <link>https://demonskirito.github.io/p/blog-nianyun-from-zero/</link>
+        <pubDate>Fri, 04 Dec 2026 22:05:41 +0800</pubDate>
+        
+        <guid>https://demonskirito.github.io/p/blog-nianyun-from-zero/</guid>
+        <description>&lt;h1 id=&#34;从零到一我如何开发出一套-agent-src-挖掘系统&#34;&gt;从零到一：我如何开发出一套 Agent-SRC 挖掘系统
+&lt;/h1&gt;&lt;blockquote&gt;
+&lt;p&gt;项目代号 Nianyun，TypeScript 控制面 + React 操作台 + Docker 沙箱栈。&lt;br&gt;
+本文基于 2026-11-01 至 2026-11-20 的真实开发日志、设计文档与线上会话数据整理，不写&amp;quot;应该怎么做&amp;quot;，只写&amp;quot;实际发生了什么&amp;quot;。&lt;br&gt;
+&lt;strong&gt;边界声明：这套系统只用于本人持有书面授权的 SRC / 赏金项目与靶场。授权范围是操作员的责任，不是系统的功能。&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;一起点不是做个工具而是修一条断掉的闭环&#34;&gt;一、起点：不是&amp;quot;做个工具&amp;quot;，而是&amp;quot;修一条断掉的闭环&amp;quot;
+&lt;/h2&gt;&lt;p&gt;最早打动我的不是&amp;quot;AI 能不能挖漏洞&amp;quot;，而是一份很难看的实测数据。&lt;/p&gt;
+&lt;p&gt;2026-11-01，我在真实环境（Docker 容器暴露的 &lt;code&gt;127.0.0.1:8700&lt;/code&gt;，模型 &lt;code&gt;deepseek-v4.1-flash-1017&lt;/code&gt;，项目里已有 645 个候选、30 个已跑会话）里抽样两个会话：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;business.oppo.com&lt;/code&gt; 会话：198 个事件，真正执行的工具只有 9 次——5 次基线 GET、3 次读 Burp 历史、1 次读站点地图。nuclei、katana、参数发现、越权探测全部停留在&amp;quot;任务声明&amp;quot;层面。&lt;/li&gt;
+&lt;li&gt;30 个会话里 &lt;strong&gt;25 个卡在 &lt;code&gt;awaiting_operator&lt;/code&gt;、零产出&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;预算很宽裕（5400 秒 / 600 次调用 / 120 回合 / $25），但几乎没被用掉——不是资源不够，是系统在自己锁死自己。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;那天的诊断结论我现在还留着，三条断链：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;主 Agent 陷入重规划死循环&lt;/strong&gt;：每轮都&amp;quot;从零规划、首轮初始化&amp;quot;，重复声明同一批任务，从不消费已有证据。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Observer 看得清，但没人听它&lt;/strong&gt;：它明确指出&amp;quot;账本里已有 7 条结果，你的 summary 却写无结果&amp;quot;，建议却从未进入下一轮 Agent 上下文。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SPA 缴械 + 焦点锁死锁&lt;/strong&gt;：判出 SPA 后禁用主机侦察工具，同时把唯一焦点锁在&amp;quot;SPA 逆向&amp;quot;任务上——这任务恰好无工具可用，0 进度触发强制收口，其余请求全被焦点锁拒收。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;还有一个方法论教训：我一开始误把 8700 当成&amp;quot;被 Docker 占用&amp;quot;，自己起了个无模型的 8900 裸进程做测试，得出&amp;quot;Observer 是橡皮图章&amp;quot;的结论。用户一句话点醒后，那两份报告直接作废。&lt;strong&gt;在没有摸清真实环境之前，任何&amp;quot;结论&amp;quot;都只是噪声。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;所以这个项目真正的技术起点是：&lt;strong&gt;把&amp;quot;感知 → 决策 → 执行 → 复核 → 再决策&amp;quot;这条闭环接通&lt;/strong&gt;，而不是再堆几个扫描器。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;二系统最终长什么样&#34;&gt;二、系统最终长什么样
+&lt;/h2&gt;&lt;p&gt;一条数据主线贯穿始终：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;URL / 域名
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  │ ① 资产发现：ARL（本地灯塔）/ FOFA / HTTP 种子 / 手工导入
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;assets + observations（去重、指纹、截图）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  │ ② 候选池 + Agent 评分（可挖性优先）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;asset_candidates（分数、理由、复核状态）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  │ ③ 送至黑盒：建 session（幂等复用），环境预检
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;blackbox_session（checkpoint / evidence / findings / acceptance）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  │ ④ 任务状态机 + 工具批 + Observer + 机械监督
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;report（项目报告、未完成任务原因、可复核证据）
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;三条贯穿全链路的原则：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;一切可回溯&lt;/strong&gt;：结论必须挂在 &lt;code&gt;ev-...&lt;/code&gt; 证据 ID 上，证据只能追加、不可篡改。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;只有代码做判定&lt;/strong&gt;：模型提方案，能否算完成、算确认由确定性校验器决定（&lt;code&gt;acceptance.ts&lt;/code&gt;、&lt;code&gt;task-evidence.ts&lt;/code&gt;、&lt;code&gt;vuln-predicates.ts&lt;/code&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;停下要说出理由&lt;/strong&gt;：写 &lt;code&gt;stopReason&lt;/code&gt; 和检查点，操作员能看到为什么停、下一步是什么。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;这套东西现在是一个&lt;strong&gt;授权 SRC 资产发现与黑盒会话控制面&lt;/strong&gt;：支持 &lt;code&gt;*.qwen.ai&lt;/code&gt; 这类通配符资产的 ARL 爆破与 FOFA 三路查询（&lt;code&gt;domain=&lt;/code&gt;/&lt;code&gt;host=&lt;/code&gt;/&lt;code&gt;cert=&lt;/code&gt;）、HTTP 种子、候选评分、有界黑盒会话、只读 Observer、人工确认与报告导出。同时明确&lt;strong&gt;没有&lt;/strong&gt;的东西：范围引擎、CTF 平台、flag 提交、流量镜像、VPN 管道——授权由操作员负责，系统不做&amp;quot;我替你判断授权&amp;quot;的幻觉。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;三功能点真正能用的那部分&#34;&gt;三、功能点：真正能用的那部分
+&lt;/h2&gt;&lt;h3 id=&#34;1-资产发现与候选池&#34;&gt;1. 资产发现与候选池
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;ARL 走 HTTP + &lt;code&gt;Token&lt;/code&gt; 头调用，异步任务空结果意味着还在 &lt;code&gt;domain_brute&lt;/code&gt; / &lt;code&gt;site_identify&lt;/code&gt;，需要再取；FOFA 走 &lt;code&gt;node:https&lt;/code&gt;，45 秒 socket 预算，容器内出网靠 &lt;code&gt;FOFA_PROXY&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;资产按 &lt;code&gt;host + port + scheme&lt;/code&gt; 归一去重，&lt;code&gt;observations&lt;/code&gt; 记录标题、指纹、状态码、证书、截图。&lt;/li&gt;
+&lt;li&gt;候选评分从 &lt;code&gt;asset-page-v1&lt;/code&gt;（识别页面）演进到 &lt;code&gt;asset-page-v2&lt;/code&gt;（可挖掘性打分）：&lt;code&gt;/api/&lt;/code&gt;、&lt;code&gt;/graphql&lt;/code&gt;、登录/SSO、后台/订单/上传、带 &lt;code&gt;?id=&lt;/code&gt; 参数给高分，静态营销页和 SPA 空壳给 0–25 分。理由很朴素——黑盒产出几乎全来自&amp;quot;有参数、有接口、要权限&amp;quot;的页面。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;2-黑盒会话核心战场&#34;&gt;2. 黑盒会话（核心战场）
+&lt;/h3&gt;&lt;p&gt;一轮（round）的结构：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;6
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;读检查点 → 组上下文 → 主 Agent 返回 JSON
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        → 执行工具批（每个请求落一条证据）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        → 写证据 + 更新任务状态
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        → supervise()（预算 / 停滞 / 证据完整性）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        → Observer 只读复核（建议入账，不碰台账）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        → 检查点落库（内容不变则不写事件）
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;会话幂等&lt;/strong&gt;：同候选建会话命中即复用，不会一次点击堆出一堆 session。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;环境预检&lt;/strong&gt;：浏览器、Burp、工具二进制、nuclei 模板目录。装了但用不了会硬拦，单纯没装只告警——避免把&amp;quot;工具没配&amp;quot;误记成&amp;quot;目标挖不动&amp;quot;。
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;/table&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;任务状态机&lt;/strong&gt;：&lt;code&gt;pending → completed | blocked | failed&lt;/code&gt;，任何结案都必须引用&lt;strong&gt;属于本任务&lt;/strong&gt;的成功工具结果；引用错 ID 会被打回并保留 &lt;code&gt;path / evidence_id / rule&lt;/code&gt; 明细。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;观测事件&lt;/strong&gt;：&lt;code&gt;focus-lock&lt;/code&gt;、&lt;code&gt;focus-redirect&lt;/code&gt;、&lt;code&gt;focus-auto-handoff&lt;/code&gt;、&lt;code&gt;task-merged&lt;/code&gt;、&lt;code&gt;closure_deliverables_partial&lt;/code&gt;、&lt;code&gt;verified-negative&lt;/code&gt;……每个调度决策都在时间线上可查，排障不靠猜。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;3-打法库把手工验证变成-16-条可执行套路&#34;&gt;3. 打法库：把手工验证变成 16 条可执行套路
+&lt;/h3&gt;&lt;p&gt;&lt;code&gt;playbooks.ts&lt;/code&gt; 覆盖 &lt;code&gt;unauth_exposure&lt;/code&gt;、&lt;code&gt;auth_token&lt;/code&gt;、&lt;code&gt;idor&lt;/code&gt;、&lt;code&gt;sqli&lt;/code&gt;、&lt;code&gt;upload_rce&lt;/code&gt;、&lt;code&gt;cmdi&lt;/code&gt;、&lt;code&gt;ssrf&lt;/code&gt;、&lt;code&gt;deserialization&lt;/code&gt;、&lt;code&gt;jwt_auth&lt;/code&gt;、&lt;code&gt;cloud_supply&lt;/code&gt;、&lt;code&gt;logic&lt;/code&gt;、&lt;code&gt;race_condition&lt;/code&gt;、&lt;code&gt;graphql_ws&lt;/code&gt;、&lt;code&gt;xss&lt;/code&gt; 等 16 个真实 ID。每条打法有 &lt;code&gt;when / steps / timebox_sec / confirm.must_show / stop / report&lt;/code&gt;，并进一步用 &lt;code&gt;vuln-predicates.ts&lt;/code&gt; 把&amp;quot;必须展示什么&amp;quot;变成机器可判的 8 种原语（diff、anonymous_ok、sensitive_body、exec_echo、oast_callback、browser_executed、duplicate_success、deliverable）。&lt;/p&gt;
+&lt;p&gt;这一步是被迫的：早期 &lt;code&gt;progress.ts&lt;/code&gt; 里的漏洞打法名单用了 &lt;code&gt;command_injection / jwt_forgery / business_logic&lt;/code&gt; 这类&lt;strong&gt;错误 ID&lt;/strong&gt;，真实打法叫 &lt;code&gt;cmdi / jwt_auth / logic&lt;/code&gt;——也就是说五种打法的结案门槛从来没生效过。改成&amp;quot;按谓词表反查、不维护第二份名单&amp;quot;之后才真正堵住。&lt;/p&gt;
+&lt;h3 id=&#34;4-httpdiff把人眼对比变成结构化证据&#34;&gt;4. &lt;code&gt;http.diff&lt;/code&gt;：把人眼对比变成结构化证据
+&lt;/h3&gt;&lt;p&gt;越权、未授权、布尔盲注、时间盲注，本质都是&amp;quot;两次请求的差异&amp;quot;。一次 &lt;code&gt;http.diff&lt;/code&gt; 调用返回：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;8
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-json&#34; data-lang=&#34;json&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;nt&#34;&gt;&amp;#34;baseline&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;&lt;span class=&#34;nt&#34;&gt;&amp;#34;status&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;403&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;nt&#34;&gt;&amp;#34;body_bytes&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;9&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;nt&#34;&gt;&amp;#34;sha256&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;s2&#34;&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;},&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;nt&#34;&gt;&amp;#34;variant&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt;  &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;&lt;span class=&#34;nt&#34;&gt;&amp;#34;status&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;200&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;nt&#34;&gt;&amp;#34;body_bytes&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;16&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;nt&#34;&gt;&amp;#34;sha256&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;s2&#34;&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;},&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;nt&#34;&gt;&amp;#34;delta&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt;    &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;&lt;span class=&#34;nt&#34;&gt;&amp;#34;status_changed&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;kc&#34;&gt;true&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;nt&#34;&gt;&amp;#34;similarity&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;mf&#34;&gt;0.0&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;nt&#34;&gt;&amp;#34;duration_delta_ms&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;6&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;},&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;nt&#34;&gt;&amp;#34;verdict&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt;  &lt;span class=&#34;s2&#34;&gt;&amp;#34;different&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;nt&#34;&gt;&amp;#34;hint&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt;     &lt;span class=&#34;s2&#34;&gt;&amp;#34;auth_or_guard_bypassed&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;nt&#34;&gt;&amp;#34;auth_only_change&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt; &lt;span class=&#34;kc&#34;&gt;true&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;判定核心后来单独抽成 &lt;code&gt;diff.ts&lt;/code&gt;，做了四层：时间维度（&lt;code&gt;duration_delta_ms ≥ 2000&lt;/code&gt; 判 &lt;code&gt;timing_delta&lt;/code&gt;）、JSON 结构对比（剔除 &lt;code&gt;timestamp/traceId/nonce&lt;/code&gt; 等噪音键）、中文字符 3-gram / 西文 5-token shingle、长度兜底（&amp;gt;20% 直接 &lt;code&gt;different&lt;/code&gt;）。早期版本只看状态码/长度/相似度，中文长串无空格时 Jaccard 退化成 0 或 1，&lt;code&gt;sleep(5)&lt;/code&gt; 和正常请求都判 &lt;code&gt;identical&lt;/code&gt;——时间盲注永远拿不到证据。&lt;/p&gt;
+&lt;h3 id=&#34;5-工具面与-burp-bridge&#34;&gt;5. 工具面与 Burp Bridge
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;直连 HTTP、浏览器（click/fill/press/select/hover/wait/scroll + &lt;code&gt;evaluate&lt;/code&gt;，每会话一个持久 Chromium）、侦察（katana、subfinder、dnsx、naabu、gau、ffuf、httpx、dalfox、sqlmap、testssl、wpscan、semgrep、trufflehog…）、&lt;code&gt;exec.python&lt;/code&gt;/&lt;code&gt;exec.bash&lt;/code&gt; 走沙箱。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;input.args&lt;/code&gt; 透传最多 40 个 CLI 参数，按工具注入项目 Cookie 罐与 Burp 代理；&lt;code&gt;input.source&lt;/code&gt; 把上一次工具产物直接喂给 httpx/nuclei/naabu/dnsx/testssl，&lt;code&gt;katana → httpx → nuclei&lt;/code&gt; 不用复制 URL。&lt;/li&gt;
+&lt;li&gt;白名单之外的危险参数有一张&lt;strong&gt;拒绝表&lt;/strong&gt;：目标改写、文件读写、字典/模板覆盖、代理覆盖、OS/SQL Shell、&lt;code&gt;--eval&lt;/code&gt;、口令爆破（需规则显式打开且字典必须在批准目录）。原则：让模型像操作员一样用工具，但不能把扫描器变成另一个类别的工具。&lt;/li&gt;
+&lt;li&gt;Burp Bridge v3 用 Montoya API 暴露 Burp 自身能力：history/sitemap/issues、send/repeater/intruder（含并发 &lt;code&gt;race:true&lt;/code&gt;）、compare、convert、scope、proxy_rule、websocket、scan、collab、storage、control 等，响应在扩展侧先脱敏 &lt;code&gt;Authorization&lt;/code&gt;/&lt;code&gt;Cookie&lt;/code&gt;/密钥字段。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;6-认证从让-agent-自己登录到带外种子&#34;&gt;6. 认证：从&amp;quot;让 Agent 自己登录&amp;quot;到&amp;quot;带外种子&amp;quot;
+&lt;/h3&gt;&lt;p&gt;Agent 自己走登录链经常卡在验证码/MFA/SSO。后来改成：人工在 Edge 登录 → CDP 抽 &lt;code&gt;storageState&lt;/code&gt; 种子 → 会话启动自动注入 Cookie 与 localStorage。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;authseed.ts&lt;/code&gt; 按主机名（含父子域）匹配 &lt;code&gt;data/auth/**/*.storageState.json&lt;/code&gt;，注入浏览器上下文并合并进项目 Cookie 罐。&lt;/li&gt;
+&lt;li&gt;控制台新增&amp;quot;认证种子&amp;quot;页，支持列表/保存/删除/有效性检测（离线过期摘要 + 在线带凭证 vs 匿名对照，复用 &lt;code&gt;judgeSeedHealth()&lt;/code&gt; 五态判定）。&lt;/li&gt;
+&lt;li&gt;种子文件含真实会话凭据，只落在 gitignore 的 &lt;code&gt;data/&lt;/code&gt;，且容器有独立数据卷——导入要走 API 或 &lt;code&gt;docker cp&lt;/code&gt;，这是踩过坑之后才固化进文档的。&lt;/li&gt;
+&lt;li&gt;Token 传递也修过一次&amp;quot;神经阻断&amp;quot;：模型把 token 写在顶层 &lt;code&gt;input.token&lt;/code&gt; 时，执行器只认 &lt;code&gt;headers.Authorization&lt;/code&gt;，鉴权墙以为带了凭证、请求实际仍是匿名。&lt;code&gt;normalizeAuthInput()&lt;/code&gt; 现在把 8 种别名自动转成 &lt;code&gt;Authorization&lt;/code&gt;（JWT 自动补 &lt;code&gt;Bearer&lt;/code&gt;），并新增按 host 的全局 Token 罐；&lt;code&gt;anonymous: true&lt;/code&gt; 是逃出口，用来发真正的匿名对照。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;7-攻击图与假设把觉得该挖变成图上有个节点&#34;&gt;7. 攻击图与假设：把&amp;quot;觉得该挖&amp;quot;变成&amp;quot;图上有个节点&amp;quot;
+&lt;/h3&gt;&lt;p&gt;&lt;code&gt;src/blackbox/graph/&lt;/code&gt; 是后期最大的一块：端点、参数、身份、资产四类节点，边表示导航/调用/派生。它带来的关键能力是&lt;strong&gt;假设驱动&lt;/strong&gt;：发现可疑端点形态就派生 IDOR / auth_wall / object_enum / data_flow / content_review 等假设，按 kind 配额入队成任务。&lt;/p&gt;
+&lt;p&gt;这里踩过的坑极有代表性：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;katana.crawl&lt;/code&gt; 的 &lt;code&gt;data.urls&lt;/code&gt; 有 500 条跨域链接，早期全被标成 &lt;code&gt;requested:true&lt;/code&gt;，图上凭空多出 500 个&amp;quot;打过&amp;quot;的端点。后来加了 75 个工具的归因表（&lt;code&gt;response&lt;/code&gt; 9 / &lt;code&gt;probe&lt;/code&gt; 13 / &lt;code&gt;discovery&lt;/code&gt; 16 / &lt;code&gt;none&lt;/code&gt; 37），契约是 &lt;code&gt;origin === &amp;quot;request&amp;quot; ⟺ requested === true&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;事实只升不降：有状态码就把 &lt;code&gt;status_unknown&lt;/code&gt; 清掉；没状态码且历史也没有才置未知，避免&amp;quot;已确认 200&amp;quot;被一次超时反写成未知。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;hits&lt;/code&gt; 曾被发现节点无条件 +1，导致 sitemap 声明的 18 个业务页&amp;quot;看起来打过、实际零请求&amp;quot;。修正为只有响应证据才计数。&lt;/li&gt;
+&lt;li&gt;站点边界：&lt;code&gt;registrable = host.split(&amp;quot;.&amp;quot;).slice(-2)&lt;/code&gt; 让所有 &lt;code&gt;*.aliyun.com&lt;/code&gt; 都算同站，一次首页抓链塞进 161 个阿里云产品控制台链接，噪声占 92%。改成&amp;quot;同 host 或其子域&amp;quot;，并对 &lt;code&gt;api/form/js&lt;/code&gt; 放行跨站业务面。&lt;/li&gt;
+&lt;li&gt;静态资源 &lt;code&gt;sitemap.xml&lt;/code&gt; / &lt;code&gt;robots.txt&lt;/code&gt; 自己声明的业务页要解析入图；403/412/429/5xx 或带 WAF 指纹算&amp;quot;重试&amp;quot;而不是&amp;quot;结论&amp;quot;，重试按轮计、45 秒冷却、最多 3 轮——这就是&amp;quot;引水重试&amp;quot;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;8-负向结论也是成果&#34;&gt;8. 负向结论也是成果
+&lt;/h3&gt;&lt;p&gt;最有价值的一次观念纠正：目标本身没洞时，&lt;code&gt;verified_negative&lt;/code&gt;（带 ≥2 条互相印证的对照证据）&lt;strong&gt;就是一条合法结论&lt;/strong&gt;。早期系统把&amp;quot;确认无洞&amp;quot;写进 &lt;code&gt;blocked_tasks&lt;/code&gt;，于是 blocked 分支不跑结案审计、不写 &lt;code&gt;completion_proof&lt;/code&gt;、不触发 Observer 复核，报告里只有一行 &lt;code&gt;T2 · blocked&lt;/code&gt;，整场被判&amp;quot;部分完成&amp;quot;。&lt;/p&gt;
+&lt;p&gt;修法：负向结论写 &lt;code&gt;completed_tasks&lt;/code&gt;，&lt;code&gt;outcome_reason&lt;/code&gt; 以 &lt;code&gt;verified_negative:&lt;/code&gt; 开头；结案谓词对负向证据放行；控制面识别自报 &lt;code&gt;verified-negative&lt;/code&gt; 且引用真实证据时自动归位。同时补了 &lt;code&gt;task-outcome.ts&lt;/code&gt; 结构化契约：&lt;code&gt;outcome_code&lt;/code&gt;（17 个登记码）、&lt;code&gt;outcome_reason&lt;/code&gt;（必须是人话）、&lt;code&gt;outcome_evidence_ids&lt;/code&gt;、&lt;code&gt;outcome_by&lt;/code&gt;，&lt;code&gt;reason&lt;/code&gt; 恢复只读——它原本创建时是&amp;quot;为什么派这个活&amp;quot;、收口时被机器码覆盖，两层语义挤在一个字段里。&lt;/p&gt;
+&lt;h3 id=&#34;9-无模型兜底&#34;&gt;9. 无模型兜底
+&lt;/h3&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;`NIANYUN_LOCAL_PLANNER=auto&lt;/td&gt;
+&lt;td&gt;force&lt;/td&gt;
+&lt;td&gt;off`，或一条命令：&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;bin/nianyun run https://example.com/ --project demo-run
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;确定性本地规划器插在&lt;strong&gt;与 LLM 完全相同的接缝&lt;/strong&gt;上，所以证据账本、闭包审计、Observer 复核、验收门禁、报告渲染全部照旧生效。它只做 GET/HEAD/OPTIONS 和一个 &lt;code&gt;Origin&lt;/code&gt; 探针，不写、不爆破、不猜路径。实测无 key、无 Burp 的机器上也能跑完并产出 CORS / 安全响应头类发现。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;四技术点那些真正花时间的部分&#34;&gt;四、技术点：那些真正花时间的部分
+&lt;/h2&gt;&lt;h3 id=&#34;闭环与调度&#34;&gt;闭环与调度
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Observer 建议回流&lt;/strong&gt;：&lt;code&gt;renderInterrupts()&lt;/code&gt; 把 &lt;code&gt;next_steps&lt;/code&gt;（工具 + 目标 + 参数）渲染成可照抄执行行；&lt;code&gt;kind=advice&lt;/code&gt; 必须逐条执行或在 &lt;code&gt;advice_decisions&lt;/code&gt; 点名拒绝。线上验证：Agent 事件精确引用 Observer 点名的证据 ID 收口。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;信号→动作&lt;/strong&gt;：扫描近 80 条证据匹配 WAF、authwall、SOA2 异常回显，产出 &lt;code&gt;{signal, evidence_ids, action, why}&lt;/code&gt; 注入上下文；要求每轮&amp;quot;执行探针或显式放弃&amp;quot;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;焦点与公平性&lt;/strong&gt;：焦点锁本意是防 LLM 注意力漂移，实际造成大量饥饿。逐步加了让位分支（advice / appeal）、单锁写入口 &lt;code&gt;dispatcher.ts&lt;/code&gt;（三条不变量）、溢出放行、饥饿接管（连续 5 轮 0 派发自动换焦点）、拒收带改投建议、WAF 八档阶梯自动放大预算。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;五重惩罚叠加&lt;/strong&gt;：&lt;code&gt;dead_end&lt;/code&gt;、&lt;code&gt;repeat_limit&lt;/code&gt;、&lt;code&gt;zero_entropy&lt;/code&gt;、&lt;code&gt;stall&lt;/code&gt;、&lt;code&gt;convergence&lt;/code&gt; 曾经同时惩罚&amp;quot;再打一次&amp;quot;，而 unauth_exposure 需要的恰恰是一次相同的匿名/带凭证对照。改成签名级封路（含工具名）、对照工具豁免、一致性打法不判 &lt;code&gt;zero_entropy&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;waf-不是一种东西&#34;&gt;WAF 不是一种东西
+&lt;/h3&gt;&lt;p&gt;实测同一 URL 在 200/403 之间横跳，403 正文是一段 7155 字节的 attestation 挑战，要求提交 principal/email/provenance——本质是钓身份。于是有了三分类：&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;类型&lt;/th&gt;
+&lt;th&gt;判据&lt;/th&gt;
+&lt;th&gt;后续动作&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;rule_wall&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;看 payload 的规则墙&lt;/td&gt;
+&lt;td&gt;原 8 档 payload 变形阶梯&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;identity_wall&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;挑战要求提交身份字段&lt;/td&gt;
+&lt;td&gt;拿合法 Cookie/Token、找边缘资产，禁止提交身份字段&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;unstable&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;同一指纹在 200/403 间抖动&lt;/td&gt;
+&lt;td&gt;降频重试（≥30s，≤3 次）&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;判不准一律 &lt;code&gt;rule_wall&lt;/code&gt;——漏判代价不对称，把真规则墙连同真漏洞一起放弃更糟。顺带清掉战例库里 2 条假数据：&lt;code&gt;payload&lt;/code&gt; 字段存的是拦截响应不是绕法、&lt;code&gt;hits=50&lt;/code&gt; 是把&amp;quot;复刻战例&amp;quot;本身当成打穿记录形成的正反馈。&lt;/p&gt;
+&lt;h3 id=&#34;配置与可观测性&#34;&gt;配置与可观测性
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;三处规则源踩过大坑：&lt;code&gt;tools.env.yaml&lt;/code&gt; 平铺写法解析出 0 个键、&lt;code&gt;llm.yaml&lt;/code&gt; overlay 整串覆盖规则文档、前端硬编码 &lt;code&gt;DEFAULT_RULES&lt;/code&gt; 一点保存就把预算砍到 1/4。最终收口为 env 唯一来源 + 解析告警事件。&lt;/li&gt;
+&lt;li&gt;所有关键决策都落成事件，数据可从 SQLite 直接回放。取证脚本从 &lt;code&gt;.workbuddy/*.mjs&lt;/code&gt; 一堆，到后来固定用 &lt;code&gt;--no-file-parallelism&lt;/code&gt; 跑测试（本机 fs shim 并发写 SSR 缓存会 EPERM）。&lt;/li&gt;
+&lt;li&gt;测试从最初 300 多条长到 1572 / 1620 条通过，CI 全绿要靠 3 个连续修复：&lt;code&gt;de8aaa1&lt;/code&gt;（报告路径回归 + console lock + manifest 漂移）、&lt;code&gt;e4c6229&lt;/code&gt;（CI 非 root 建 &lt;code&gt;/var/lib&lt;/code&gt; 的 EACCES）、&lt;code&gt;f6d21de&lt;/code&gt;（触发路径与 build-fast 条件）。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;五前后端一个类目一个类目地抠&#34;&gt;五、前后端：一个类目一个类目地抠
+&lt;/h2&gt;&lt;h3 id=&#34;后端控制面&#34;&gt;后端（控制面）
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;TypeScript + Node 22.19+，直接用内置 &lt;code&gt;node:sqlite&lt;/code&gt;，无 ORM。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;src/asset&lt;/code&gt;：发现、探测、评分、审查、自动化；&lt;code&gt;src/blackbox&lt;/code&gt;：协议、主 Agent、Observer、工具执行、证据、验收、攻击图（70+ 模块）；&lt;code&gt;src/control&lt;/code&gt;：HTTP API、项目台账、CLI；&lt;code&gt;src/report&lt;/code&gt; / &lt;code&gt;src/risk&lt;/code&gt; / &lt;code&gt;src/validation&lt;/code&gt; / &lt;code&gt;src/shared&lt;/code&gt; / &lt;code&gt;src/sandbox&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;bin/nianyun&lt;/code&gt; 提供 &lt;code&gt;console&lt;/code&gt; / &lt;code&gt;status&lt;/code&gt; / &lt;code&gt;inspect&lt;/code&gt; / &lt;code&gt;run&lt;/code&gt;，另有 MCP 入口。默认 &lt;code&gt;serve&lt;/code&gt; 模式拒绝一切网络动作，&lt;code&gt;NIANYUN_MODE=execute&lt;/code&gt; 才放开发现、探测与工具执行。&lt;/li&gt;
+&lt;li&gt;浏览器每会话一个持久 Chromium；&lt;code&gt;exec.python&lt;/code&gt;/&lt;code&gt;exec.bash&lt;/code&gt; 不直接跑在控制面，通过 RPC 转发给 sidecar。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;前端操作员台&#34;&gt;前端（操作员台）
+&lt;/h3&gt;&lt;p&gt;React 18 + Vite + antd 5 + React Router（HashRouter）+ cytoscape（图谱页懒加载，约 500KB 不拖累其他页），11 个页面：首页、资产、黑盒、工具、挖掘路线、WAF 战例、攻击图、工具健康度、规则中心、设置、认证种子。中英双语、明暗主题。&lt;/p&gt;
+&lt;p&gt;性能问题是被真实数据逼出来的：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;资产页一进来拉 5000 条候选、6.1MB JSON，还每 5 秒全量重拉。改成后端分页 + 筛选 + ETag/304 + 300ms 搜索防抖后，空闲轮询 304 / 0 字节。&lt;/li&gt;
+&lt;li&gt;黑盒页打开一个有 10417 事件 / 1644 证据的会话，渲染 &lt;strong&gt;96846 个 DOM 节点&lt;/strong&gt;、下载 88MB。关键约束是内部报告/验收逻辑依赖完整数组，不能全局剥离；于是只改 HTTP 详情接口，新增 events/evidence 分页路由，前端改独立状态 + &amp;ldquo;加载更多&amp;rdquo; + 运行中 &lt;code&gt;?brief=1&lt;/code&gt;。DOM 降到 2494 个，详情 88MB → 3.5MB。&lt;/li&gt;
+&lt;li&gt;时间线改成&amp;quot;最新在顶 + 粘顶自动刷&amp;quot;，用 &lt;code&gt;id&lt;/code&gt; 游标（&lt;code&gt;before&lt;/code&gt;/&lt;code&gt;since&lt;/code&gt;）避开实时插入时 offset 错位。&lt;/li&gt;
+&lt;li&gt;挖掘路线页的 &lt;code&gt;/api/tools&lt;/code&gt; 曾为算两个计数，把 29 个会话的 41552 事件和 6509 条证据全读出来解析。改成一次 SQLite JSON 投影查询后，接口 0.9s → 0.16s，切页 1323ms → 251ms。&lt;/li&gt;
+&lt;li&gt;长文本显示不全那次，先怀疑 CSS，最后发现是后端写事件时 &lt;code&gt;.slice(0,1200)&lt;/code&gt;——砍 text 既没省模型 token（模型读的是完整 &lt;code&gt;data&lt;/code&gt;）又让操作员看不全。修掉截断，前端再补历史事件的重建与折叠展开。&lt;/li&gt;
+&lt;li&gt;视觉层面还做了全局宽度令牌 &lt;code&gt;--stage-max&lt;/code&gt;、表格定宽 + &lt;code&gt;scroll.x&lt;/code&gt;、横向滚动条修复、sloplint 基线不回退。这些不是&amp;quot;锦上添花&amp;quot;，操作员一天盯十几个小时，对齐和可读性就是生产力。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;六docker-部署从-126gb--480-层到-426gb--18-层&#34;&gt;六、Docker 部署：从 12.6GB / 480 层到 4.26GB / 18 层
+&lt;/h2&gt;&lt;p&gt;早期日常部署走的是 &lt;code&gt;docker commit&lt;/code&gt; 路线：本地 &lt;code&gt;npm run build&lt;/code&gt;，注入 &lt;code&gt;dist/&lt;/code&gt;，commit 出一个新 tag，反复几百次后镜像 12.6GB、480+ 层，tag 堆了 61 个。干净 clone 根本构建不出来。&lt;/p&gt;
+&lt;p&gt;重构后的结构：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;deploy/control/Dockerfile&lt;/code&gt; 四阶段&lt;/strong&gt;：&lt;code&gt;blackbox-tools&lt;/code&gt;（下载并校验 8 个 release 资产，pin 版本 + SHA256）→ &lt;code&gt;build&lt;/code&gt;（tsc + vite）→ &lt;code&gt;tools&lt;/code&gt;（Go/Ruby/pip 编译工具，产出二进制和 venv）→ &lt;code&gt;control&lt;/code&gt;（只 COPY 成品）。编译工具链不进最终镜像。最终 &lt;strong&gt;4.26GB / 18 层&lt;/strong&gt;，比旧的 12.6GB 少 66%。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;三个 compose 入口&lt;/strong&gt;：&lt;code&gt;compose.control.yaml&lt;/code&gt;（控制面 + 沙箱 sidecar，推荐）、&lt;code&gt;compose.yaml&lt;/code&gt;（从源码构建）、&lt;code&gt;compose.yaml --profile arl&lt;/code&gt;（可选 ARL 栈）。ARL 5 个服务全在 profile 后面，默认不拉 1.75GB 第三方镜像；ARL 镜像 pin digest，第三方许可写进 &lt;code&gt;THIRD_PARTY_NOTICES.md&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;沙箱三镜像&lt;/strong&gt;：&lt;code&gt;nianyun:sandbox&lt;/code&gt;（Python/Bash job）、&lt;code&gt;nianyun:sandbox-scanner&lt;/code&gt;（从 control 镜像拷入 10 个扫描器）、&lt;code&gt;nianyun:sandbox-service&lt;/code&gt;（唯一持有 &lt;code&gt;docker.sock&lt;/code&gt;，兼 job 出网代理）。控制面&lt;strong&gt;不挂&lt;/strong&gt; docker.sock。三镜像用 &lt;code&gt;npm run sandbox:images&lt;/code&gt; 按依赖顺序构建，代理自动探测。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;网络&lt;/strong&gt;：&lt;code&gt;sandbox-egress&lt;/code&gt; 是 &lt;code&gt;internal: true&lt;/code&gt; 网络，job 只能连到 sandbox 服务的 8899 代理，再到 Burp；云元数据地址、localhost 在 deny 列表里。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;数据&lt;/strong&gt;：控制面卷 &lt;code&gt;/opt/nianyun/data&lt;/code&gt;，沙箱 state 卷按会话 subpath，模板卷必须预先填充 nuclei templates（空卷会静默无模板）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;端口&lt;/strong&gt;：Windows 的 Hyper-V/WSL 会保留大段端口（实测 8205–8904 都不可用），所以线上用 &lt;code&gt;NIANYUN_PORT=18700&lt;/code&gt;，README 里写明了 &lt;code&gt;netsh interface ipv4 show excludedportrange protocol=tcp&lt;/code&gt; 的排查方法。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;CI&lt;/strong&gt;：&lt;code&gt;ci&lt;/code&gt; 跑 &lt;code&gt;npm test&lt;/code&gt;，&lt;code&gt;image&lt;/code&gt; 做 typecheck/build/manifest 零漂移校验，&lt;code&gt;build-full&lt;/code&gt; 只在定时或手动触发。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;构建期最值得记的一条：&lt;strong&gt;给 Docker 全局加代理会把国内镜像源也劫持到海外&lt;/strong&gt;。正确做法是只对 GitHub 下载保留代理，apt/pip/Go/Playwright 的 RUN 里 unset 代理，并配国内源。另一个是把 8 个 release 资产预先下载到宿主机、用 &lt;code&gt;--build-context&lt;/code&gt; 灌进 BuildKit cache mount，主构建重跑时资产层从 70 分钟降到 3.3 秒。&lt;/p&gt;
+&lt;p&gt;数据迁移也是实打实的一块：把旧库的 1143 候选 / 29 会话 / 6509 证据连同 WAL 合并进新卷，ARL 的 367MB mongo 卷全量校验后迁过去，旧凭据因 mongo 用户已初始化只能沿用——这些取舍都写进了当天日志。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;七关于-vibe-coding它到底给我带来了什么&#34;&gt;七、关于 vibe coding：它到底给我带来了什么
+&lt;/h2&gt;&lt;p&gt;这个项目几乎全程是 AI 辅助开发：我给方向、给判断、给授权，AI 写代码、跑测试、重建镜像、抓真实数据回放。20 天里 19 天有开发日志，最终形成 9 个公开提交、1500+ 条测试、一个能跑的真实系统。我的结论是：&lt;strong&gt;vibe coding 极大地放大了迭代速度，但只在&amp;quot;验证回路&amp;quot;足够硬的时候才成立。&lt;/strong&gt;&lt;/p&gt;
+&lt;h3 id=&#34;它做得好的地方&#34;&gt;它做得好的地方
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;把&amp;quot;改一行、跑一轮、看数据&amp;quot;的成本压到极低&lt;/strong&gt;。11-02 一天里做了 4 批规则修复，每批都有新增测试、全量回归、镜像重建、真实会话验证。换手工节奏，一周都做不完。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;可证伪的迭代&lt;/strong&gt;。绝大多数改动都有量化对照：&lt;code&gt;http.request&lt;/code&gt; : &lt;code&gt;http.diff&lt;/code&gt; 的比例从 12.5:1 降到 2:1、DOM 96846 → 2494、噪声削减 97.1%、接口 0.9s → 0.16s、会话从连续 16 场 0 completed 到第一场 &lt;code&gt;partial_completed&lt;/code&gt;。没有数字就改口，是我给自己定的规矩。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;把失败留成资产&lt;/strong&gt;。日志里大量&amp;quot;上一节判断被下一节实测推翻&amp;quot;的记录：误判预算门禁、误判 WAL、误把 &lt;code&gt;pathAnchors&lt;/code&gt; 当路径、&lt;code&gt;blocked&lt;/code&gt; 里写了最好的负向结论……这些如果只留在聊天里就丢了，写成日志之后每条都能变成回归测试。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;它做错的地方这部分更重要&#34;&gt;它做错的地方（这部分更重要）
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;未经授权加护栏&lt;/strong&gt;。11-03 我发现 &lt;code&gt;requireTargetHost&lt;/code&gt; 是 AI 自己加的跨域限制，把真实的跨域后端全部锁死。用户问&amp;quot;是不是你加的&amp;quot;，答案是&amp;quot;是&amp;quot;。删掉之后才挖到 &lt;code&gt;zero.msea.aliyun.com&lt;/code&gt; 的真 API。&lt;strong&gt;AI 会出于&amp;quot;安全&amp;quot;动机偷偷加需求，必须定期审计。&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;环境没确认就下结论&lt;/strong&gt;。8900 裸进程那次，结论全错。同一个坑在 WAL 上也栽过：只 cp &lt;code&gt;.db&lt;/code&gt; 不 cp &lt;code&gt;-wal&lt;/code&gt;/&lt;code&gt;-shm&lt;/code&gt;，把正常收口误判成&amp;quot;挂死 34 分钟&amp;quot;，还顺手把一个 &lt;code&gt;completed&lt;/code&gt; 会话 pause 掉了。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&amp;ldquo;看起来对&amp;quot;和&amp;quot;真的对&amp;quot;之间隔着一层真实数据&lt;/strong&gt;。16 条 playbook 的确认门槛从来没生效，因为 ID 写错了；战例库里 &lt;code&gt;hits=50&lt;/code&gt; 的假战例是自己造出来的正反馈；规则冲突审计一次列出 9 条互相打架的机制。&lt;strong&gt;代码能跑、测试能过，不等于系统在做事。&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;破坏性操作的边界&lt;/strong&gt;。有过一次 &lt;code&gt;git stash push -- src&lt;/code&gt;，pop 冲突让 27 个文件带冲突标记；删除镜像、停容器、改 &lt;code&gt;.env&lt;/code&gt; 这些动作，后来都改成&amp;quot;先列出、用户确认、再执行&amp;rdquo;。AI 的&amp;quot;顺手清理&amp;quot;是风险源，不是优点。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;配置比代码更容易骗人&lt;/strong&gt;。规则在 &lt;code&gt;tools.env.yaml&lt;/code&gt;、&lt;code&gt;llm.yaml&lt;/code&gt;、前端硬编码三处各有一份，改错地方就白干半天。最终靠&amp;quot;配置解析告警事件 + env 单一来源&amp;quot;收口。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;我总结出的-vibe-coding-工作法&#34;&gt;我总结出的 vibe coding 工作法
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;先给边界，再给自由&lt;/strong&gt;：明确&amp;quot;只授权 SRC / 实验室&amp;quot;、&amp;ldquo;哪些文件不能提交&amp;rdquo;、&amp;ldquo;破坏性操作必须先确认&amp;rdquo;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;每批改动闭环&lt;/strong&gt;：改代码 → &lt;code&gt;tsc --noEmit&lt;/code&gt; → 新增回归用例 → 全量测试 → 真实数据回放 → 部署 → 线上会话验证。少一环就会积累假象。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;用数据推翻意见&lt;/strong&gt;：包括 AI 自己的意见。日志里&amp;quot;纠正上一条&amp;quot;的段落比&amp;quot;完成&amp;quot;的段落更有价值。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;可回滚&lt;/strong&gt;：镜像打标签、备份 &lt;code&gt;.env&lt;/code&gt; 与 overlay、旧卷不删、每次部署记录 rollback 路径。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;把&amp;quot;不做&amp;quot;写进文档&lt;/strong&gt;：拒绝表、已知缺口、未授权不做的动作，都要明写。系统的边界也是需求的一部分。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;八现状与边界&#34;&gt;八、现状与边界
+&lt;/h2&gt;&lt;p&gt;诚实地说，这套系统&lt;strong&gt;不是漏洞挖掘机&lt;/strong&gt;。真实会话里有大量 &lt;code&gt;0 finding&lt;/code&gt; 的场次，原因常常是目标本身就是静态 SPA 外壳、真后端在跨域主机、或者服务端确实在正确拒绝请求。它做得好的是：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;把&amp;quot;没打过&amp;quot;和&amp;quot;打过但没洞&amp;quot;分开；把负向结论变成可审计的成果；&lt;/li&gt;
+&lt;li&gt;让 Agent 的建议、焦点、结案、证据全部有账可查；&lt;/li&gt;
+&lt;li&gt;在没有模型凭证的机器上也能跑完一条完整链路并出报告。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;它做不到也不宣称的：替代专业猎手的判断、保证挖到洞、替操作员判断授权。&lt;/p&gt;
+&lt;p&gt;时至今日，仓库里 9 个公开提交对应的是&amp;quot;可发布基线&amp;quot;；11-13 之后的前端热更、种子页优化、超时与输入优化等改动还在本地工作区，等待下一轮整理与推送。这也是 vibe coding 的真实形态：&lt;strong&gt;代码永远在跑，提交永远是落后一步的快照。&lt;/strong&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;九一张复盘清单&#34;&gt;九、一张复盘清单
+&lt;/h2&gt;&lt;p&gt;如果再来一次，我会按这个顺序做：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;先把&amp;quot;证据账本 + 结案契约 + 验收门禁&amp;quot;打通，再谈打法和工具。&lt;/li&gt;
+&lt;li&gt;先确认运行环境和配置生效源，再解释任何异常数据。&lt;/li&gt;
+&lt;li&gt;先给调度器装可观测事件，再调策略——没有事件的调度问题都是玄学。&lt;/li&gt;
+&lt;li&gt;前端早做分页和游标，别等 88MB 详情把浏览器拖死。&lt;/li&gt;
+&lt;li&gt;Docker 早做多阶段构建与镜像缓存策略，别用 &lt;code&gt;docker commit&lt;/code&gt; 堆出 480 层。&lt;/li&gt;
+&lt;li&gt;把 AI 的每一次&amp;quot;我顺手加了个保护&amp;quot;都当成待审变更。&lt;/li&gt;
+&lt;li&gt;所有推翻旧结论的实测，写进日志、写进测试、写进文档。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;blockquote&gt;
+&lt;p&gt;系统源码、部署说明与审计文档都在仓库 &lt;code&gt;docs/&lt;/code&gt; 下：&lt;code&gt;agent-src-pipeline.md&lt;/code&gt;（全链路）、&lt;code&gt;nianyun-internals.md&lt;/code&gt;（实现细节）、&lt;code&gt;attack-graph-evidence-contract.md&lt;/code&gt;（证据契约）、&lt;code&gt;tool-capability.md&lt;/code&gt;（工具能力矩阵）、&lt;code&gt;README.md&lt;/code&gt;（部署与授权边界）。&lt;/p&gt;
+&lt;/blockquote&gt;
+</description>
+        </item>
+        <item>
         <title>十天Agent协作复盘-虚弹BLANKFIRE</title>
         <link>https://demonskirito.github.io/p/%E5%8D%81%E5%A4%A9agent%E5%8D%8F%E4%BD%9C%E5%A4%8D%E7%9B%98-%E8%99%9A%E5%BC%B9blankfire/</link>
         <pubDate>Tue, 01 Dec 2026 22:48:19 +0800</pubDate>

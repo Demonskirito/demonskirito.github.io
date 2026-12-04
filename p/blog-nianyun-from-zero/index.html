@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="针对漏洞的agent挖掘系统的构建过程">
+<title>从零到一：我如何开发出一套 Agent-SRC 挖掘系统</title>
+
+<link rel='canonical' href='https://demonskirito.github.io/p/blog-nianyun-from-zero/'>
+
+<link rel="stylesheet" href="/scss/style.min.0304c6baf04e01a8fe70693791cb744d56a3578a3120a8796cefc66825aa39c7.css"><meta property='og:title' content="从零到一：我如何开发出一套 Agent-SRC 挖掘系统">
+<meta property='og:description' content="针对漏洞的agent挖掘系统的构建过程">
+<meta property='og:url' content='https://demonskirito.github.io/p/blog-nianyun-from-zero/'>
+<meta property='og:site_name' content='念云的博客'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='网络安全' /><meta property='article:published_time' content='2026-12-04T22:05:41&#43;08:00'/><meta property='article:modified_time' content='2026-12-04T22:06:46&#43;08:00'/>
+<meta name="twitter:title" content="从零到一：我如何开发出一套 Agent-SRC 挖掘系统">
+<meta name="twitter:description" content="针对漏洞的agent挖掘系统的构建过程">
+  
+
+
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="Toggle Menu">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        
+            
+            <figure class="site-avatar">
+                <a href="/">
+                
+                    
+                    
+                    
+                        
+                        <img src="/img/avatar_hu512d5369da382453356d0e68539a8fce_82572_300x0_resize_q75_box.jpg" width="300"
+                            height="300" class="site-logo" loading="lazy" alt="Avatar">
+                    
+                
+                </a>
+                
+                    <span class="emoji">🍥</span>
+                
+            </figure>
+            
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">念云的博客</a></h1>
+            <h2 class="site-description">随.</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='https://space.bilibili.com/268011948'
+                        target="_blank"
+                        title="bilibili"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734250799343" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5636" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><path d="M306.005333 117.632L444.330667 256h135.296l138.368-138.325333a42.666667 42.666667 0 0 1 60.373333 60.373333L700.330667 256H789.333333A149.333333 149.333333 0 0 1 938.666667 405.333333v341.333334a149.333333 149.333333 0 0 1-149.333334 149.333333h-554.666666A149.333333 149.333333 0 0 1 85.333333 746.666667v-341.333334A149.333333 149.333333 0 0 1 234.666667 256h88.96L245.632 177.962667a42.666667 42.666667 0 0 1 60.373333-60.373334zM789.333333 341.333333h-554.666666a64 64 0 0 0-63.701334 57.856L170.666667 405.333333v341.333334a64 64 0 0 0 57.856 63.701333L234.666667 810.666667h554.666666a64 64 0 0 0 63.701334-57.856L853.333333 746.666667v-341.333334A64 64 0 0 0 789.333333 341.333333zM341.333333 469.333333a42.666667 42.666667 0 0 1 42.666667 42.666667v85.333333a42.666667 42.666667 0 0 1-85.333333 0v-85.333333a42.666667 42.666667 0 0 1 42.666666-42.666667z m341.333334 0a42.666667 42.666667 0 0 1 42.666666 42.666667v85.333333a42.666667 42.666667 0 0 1-85.333333 0v-85.333333a42.666667 42.666667 0 0 1 42.666667-42.666667z" p-id="5637" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='mailto:wh2919907118@gamil.com'
+                        target="_blank"
+                        title="Email"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734250776188" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4517" width="24" height="24" xmlns:xlink="http://www.w3.org/1999/xlink"><path d="M926.47619 355.644952V780.190476a73.142857 73.142857 0 0 1-73.142857 73.142857H170.666667a73.142857 73.142857 0 0 1-73.142857-73.142857V355.644952l73.142857 62.000762V780.190476h682.666666V417.645714l73.142857-62.000762zM853.333333 170.666667a74.044952 74.044952 0 0 1 26.087619 4.778666 72.704 72.704 0 0 1 30.622477 22.186667 73.508571 73.508571 0 0 1 10.678857 17.67619c3.169524 7.509333 5.12 15.652571 5.607619 24.210286L926.47619 243.809524v24.380952L559.469714 581.241905a73.142857 73.142857 0 0 1-91.306666 2.901333l-3.632762-2.925714L97.52381 268.190476v-24.380952a72.899048 72.899048 0 0 1 40.155428-65.292191A72.97219 72.97219 0 0 1 170.666667 170.666667h682.666666z m-10.971428 73.142857H181.638095L512 525.58019 842.361905 243.809524z" p-id="4518" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/Demonskirito'
+                        target="_blank"
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734254173120" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6663" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><path d="M682.215454 981.446137c-25.532318 0-42.553863-17.021545-42.553864-42.553864v-165.960067c4.255386-34.043091-8.510773-59.575409-29.787704-80.852341-12.766159-12.766159-17.021545-29.787704-8.510773-42.553864 4.255386-17.021545 21.276932-25.532318 34.043091-29.787704 123.406204-12.766159 238.301635-55.320023 238.301635-255.323181 0-46.80925-17.021545-93.6185-51.064636-131.916976-12.766159-12.766159-12.766159-29.787704-8.510772-42.553864 12.766159-34.043091 12.766159-68.086182 4.255386-102.129272-21.276932 4.255386-55.320023 17.021545-110.640045 55.320022-8.510773 8.510773-21.276932 8.510773-34.043091 4.255387-89.363113-25.532318-187.236999-25.532318-276.600112 0-12.766159 4.255386-25.532318 4.255386-38.298477-4.255387C307.741455 104.836549 269.442978 92.07039 248.166047 87.815004c-8.510773 34.043091-8.510773 68.086182 4.255386 102.129272 4.255386 17.021545 4.255386 34.043091-8.510773 42.553864-34.043091 38.298477-51.064636 85.107727-51.064636 131.916976 0 200.003158 114.895431 242.557022 238.301635 255.323181 17.021545 0 29.787704 12.766159 34.043091 29.787704 4.255386 17.021545 0 34.043091-8.510773 42.553864-21.276932 21.276932-29.787704 46.80925-29.787704 76.596954v165.960068c0 25.532318-17.021545 42.553863-42.553863 42.553863s-42.553863-17.021545-42.553864-42.553863v-72.341568c-127.66159 21.276932-182.981613-51.064636-221.28009-97.873886-17.021545-21.276932-29.787704-38.298477-46.80925-42.553864-21.276932-4.255386-38.298477-29.787704-29.787704-51.064636 4.255386-21.276932 29.787704-38.298477 51.064636-29.787704 42.553863 12.766159 68.086182 42.553863 93.6185 72.341568 34.043091 46.80925 63.830795 80.852341 153.193908 63.830795v-4.255386c0-25.532318 4.255386-55.320023 12.766159-76.596955-119.150818-25.532318-246.812408-102.129272-246.812408-327.664748 0-63.830795 21.276932-123.406204 59.575409-170.215454-17.021545-59.575409-12.766159-114.895431 12.766159-170.215454 4.255386-12.766159 12.766159-21.276932 25.532318-25.532318 17.021545-4.255386 72.341568-12.766159 187.236999 59.575409 93.6185-21.276932 191.492386-21.276932 280.855499 0 110.640045-72.341568 170.215454-63.830795 187.236999-59.575409 12.766159 4.255386 21.276932 12.766159 25.532319 25.532318 21.276932 55.320023 25.532318 110.640045 12.766159 165.960067 38.298477 46.80925 59.575409 106.384659 59.575408 170.215454 0 242.557022-144.683136 306.387817-246.812408 331.920135 8.510773 25.532318 12.766159 55.320023 12.766159 80.852341V938.892273c0 25.532318-17.021545 42.553863-42.553863 42.553864z" p-id="6664" data-spm-anchor-id="a313x.search_index.0.i18.69403a81V9IOnp" class="selected" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://twitter.com'
+                        target="_blank"
+                        title="Twitter"
+                        rel="me"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734254218488" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7714" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><path d="M928 254.3c-30.6 13.2-63.9 22.7-98.2 26.4 35.4-21.1 62.3-54.4 75-94-32.7 19.5-69.7 33.8-108.2 41.2C765.4 194.6 721.1 174 672 174c-94.5 0-170.5 76.6-170.5 170.6 0 13.2 1.6 26.4 4.2 39.1-141.5-7.4-267.7-75-351.6-178.5-14.8 25.4-23.2 54.4-23.2 86.1 0 59.2 30.1 111.4 76 142.1-28-1.1-54.4-9-77.1-21.7v2.1c0 82.9 58.6 151.6 136.7 167.4-14.3 3.7-29.6 5.8-44.9 5.8-11.1 0-21.6-1.1-32.2-2.6C211 652 273.9 701.1 348.8 702.7c-58.6 45.9-132 72.9-211.7 72.9-14.3 0-27.5-0.5-41.2-2.1C171.5 822 261.2 850 357.8 850 671.4 850 843 590.2 843 364.7c0-7.4 0-14.8-0.5-22.2 33.2-24.3 62.3-54.4 85.5-88.2z" p-id="7715" data-spm-anchor-id="a313x.search_index.0.i22.69403a81V9IOnp" class="selected" fill="currentColor"></path></svg>
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>Home</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/about/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/links/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>Dark Mode</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">Table of contents</h2>
+        
+        <div class="widget--toc">
+            <nav id="TableOfContents">
+  <ol>
+    <li><a href="#一起点不是做个工具而是修一条断掉的闭环">一、起点：不是&quot;做个工具&quot;，而是&quot;修一条断掉的闭环&quot;</a></li>
+    <li><a href="#二系统最终长什么样">二、系统最终长什么样</a></li>
+    <li><a href="#三功能点真正能用的那部分">三、功能点：真正能用的那部分</a>
+      <ol>
+        <li><a href="#1-资产发现与候选池">1. 资产发现与候选池</a></li>
+        <li><a href="#2-黑盒会话核心战场">2. 黑盒会话（核心战场）</a></li>
+        <li><a href="#3-打法库把手工验证变成-16-条可执行套路">3. 打法库：把手工验证变成 16 条可执行套路</a></li>
+        <li><a href="#4-httpdiff把人眼对比变成结构化证据">4. <code>http.diff</code>：把人眼对比变成结构化证据</a></li>
+        <li><a href="#5-工具面与-burp-bridge">5. 工具面与 Burp Bridge</a></li>
+        <li><a href="#6-认证从让-agent-自己登录到带外种子">6. 认证：从&quot;让 Agent 自己登录&quot;到&quot;带外种子&quot;</a></li>
+        <li><a href="#7-攻击图与假设把觉得该挖变成图上有个节点">7. 攻击图与假设：把&quot;觉得该挖&quot;变成&quot;图上有个节点&quot;</a></li>
+        <li><a href="#8-负向结论也是成果">8. 负向结论也是成果</a></li>
+        <li><a href="#9-无模型兜底">9. 无模型兜底</a></li>
+      </ol>
+    </li>
+    <li><a href="#四技术点那些真正花时间的部分">四、技术点：那些真正花时间的部分</a>
+      <ol>
+        <li><a href="#闭环与调度">闭环与调度</a></li>
+        <li><a href="#waf-不是一种东西">WAF 不是一种东西</a></li>
+        <li><a href="#配置与可观测性">配置与可观测性</a></li>
+      </ol>
+    </li>
+    <li><a href="#五前后端一个类目一个类目地抠">五、前后端：一个类目一个类目地抠</a>
+      <ol>
+        <li><a href="#后端控制面">后端（控制面）</a></li>
+        <li><a href="#前端操作员台">前端（操作员台）</a></li>
+      </ol>
+    </li>
+    <li><a href="#六docker-部署从-126gb--480-层到-426gb--18-层">六、Docker 部署：从 12.6GB / 480 层到 4.26GB / 18 层</a></li>
+    <li><a href="#七关于-vibe-coding它到底给我带来了什么">七、关于 vibe coding：它到底给我带来了什么</a>
+      <ol>
+        <li><a href="#它做得好的地方">它做得好的地方</a></li>
+        <li><a href="#它做错的地方这部分更重要">它做错的地方（这部分更重要）</a></li>
+        <li><a href="#我总结出的-vibe-coding-工作法">我总结出的 vibe coding 工作法</a></li>
+      </ol>
+    </li>
+    <li><a href="#八现状与边界">八、现状与边界</a></li>
+    <li><a href="#九一张复盘清单">九、一张复盘清单</a></li>
+  </ol>
+</nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="main-article">
+    <header class="article-header">
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" >
+                学习笔记
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/blog-nianyun-from-zero/">从零到一：我如何开发出一套 Agent-SRC 挖掘系统</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            针对漏洞的agent挖掘系统的构建过程
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+    <footer class="article-time">
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published">Dec 04, 2026</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    6 minute read
+                </time>
+            </div>
+        
+    </footer>
+    
+
+    
+</div>
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <h1 id="从零到一我如何开发出一套-agent-src-挖掘系统">从零到一：我如何开发出一套 Agent-SRC 挖掘系统
+</h1><blockquote>
+<p>项目代号 Nianyun，TypeScript 控制面 + React 操作台 + Docker 沙箱栈。<br>
+本文基于 2026-11-01 至 2026-11-20 的真实开发日志、设计文档与线上会话数据整理，不写&quot;应该怎么做&quot;，只写&quot;实际发生了什么&quot;。<br>
+<strong>边界声明：这套系统只用于本人持有书面授权的 SRC / 赏金项目与靶场。授权范围是操作员的责任，不是系统的功能。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一起点不是做个工具而是修一条断掉的闭环">一、起点：不是&quot;做个工具&quot;，而是&quot;修一条断掉的闭环&quot;
+</h2><p>最早打动我的不是&quot;AI 能不能挖漏洞&quot;，而是一份很难看的实测数据。</p>
+<p>2026-11-01，我在真实环境（Docker 容器暴露的 <code>127.0.0.1:8700</code>，模型 <code>deepseek-v4.1-flash-1017</code>，项目里已有 645 个候选、30 个已跑会话）里抽样两个会话：</p>
+<ul>
+<li><code>business.oppo.com</code> 会话：198 个事件，真正执行的工具只有 9 次——5 次基线 GET、3 次读 Burp 历史、1 次读站点地图。nuclei、katana、参数发现、越权探测全部停留在&quot;任务声明&quot;层面。</li>
+<li>30 个会话里 <strong>25 个卡在 <code>awaiting_operator</code>、零产出</strong>。</li>
+<li>预算很宽裕（5400 秒 / 600 次调用 / 120 回合 / $25），但几乎没被用掉——不是资源不够，是系统在自己锁死自己。</li>
+</ul>
+<p>那天的诊断结论我现在还留着，三条断链：</p>
+<ol>
+<li><strong>主 Agent 陷入重规划死循环</strong>：每轮都&quot;从零规划、首轮初始化&quot;，重复声明同一批任务，从不消费已有证据。</li>
+<li><strong>Observer 看得清，但没人听它</strong>：它明确指出&quot;账本里已有 7 条结果，你的 summary 却写无结果&quot;，建议却从未进入下一轮 Agent 上下文。</li>
+<li><strong>SPA 缴械 + 焦点锁死锁</strong>：判出 SPA 后禁用主机侦察工具，同时把唯一焦点锁在&quot;SPA 逆向&quot;任务上——这任务恰好无工具可用，0 进度触发强制收口，其余请求全被焦点锁拒收。</li>
+</ol>
+<p>还有一个方法论教训：我一开始误把 8700 当成&quot;被 Docker 占用&quot;，自己起了个无模型的 8900 裸进程做测试，得出&quot;Observer 是橡皮图章&quot;的结论。用户一句话点醒后，那两份报告直接作废。<strong>在没有摸清真实环境之前，任何&quot;结论&quot;都只是噪声。</strong></p>
+<p>所以这个项目真正的技术起点是：<strong>把&quot;感知 → 决策 → 执行 → 复核 → 再决策&quot;这条闭环接通</strong>，而不是再堆几个扫描器。</p>
+<hr>
+<h2 id="二系统最终长什么样">二、系统最终长什么样
+</h2><p>一条数据主线贯穿始终：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">URL / 域名
+</span></span><span class="line"><span class="cl">  │ ① 资产发现：ARL（本地灯塔）/ FOFA / HTTP 种子 / 手工导入
+</span></span><span class="line"><span class="cl">  ▼
+</span></span><span class="line"><span class="cl">assets + observations（去重、指纹、截图）
+</span></span><span class="line"><span class="cl">  │ ② 候选池 + Agent 评分（可挖性优先）
+</span></span><span class="line"><span class="cl">  ▼
+</span></span><span class="line"><span class="cl">asset_candidates（分数、理由、复核状态）
+</span></span><span class="line"><span class="cl">  │ ③ 送至黑盒：建 session（幂等复用），环境预检
+</span></span><span class="line"><span class="cl">  ▼
+</span></span><span class="line"><span class="cl">blackbox_session（checkpoint / evidence / findings / acceptance）
+</span></span><span class="line"><span class="cl">  │ ④ 任务状态机 + 工具批 + Observer + 机械监督
+</span></span><span class="line"><span class="cl">  ▼
+</span></span><span class="line"><span class="cl">report（项目报告、未完成任务原因、可复核证据）
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>三条贯穿全链路的原则：</p>
+<ol>
+<li><strong>一切可回溯</strong>：结论必须挂在 <code>ev-...</code> 证据 ID 上，证据只能追加、不可篡改。</li>
+<li><strong>只有代码做判定</strong>：模型提方案，能否算完成、算确认由确定性校验器决定（<code>acceptance.ts</code>、<code>task-evidence.ts</code>、<code>vuln-predicates.ts</code>）。</li>
+<li><strong>停下要说出理由</strong>：写 <code>stopReason</code> 和检查点，操作员能看到为什么停、下一步是什么。</li>
+</ol>
+<p>这套东西现在是一个<strong>授权 SRC 资产发现与黑盒会话控制面</strong>：支持 <code>*.qwen.ai</code> 这类通配符资产的 ARL 爆破与 FOFA 三路查询（<code>domain=</code>/<code>host=</code>/<code>cert=</code>）、HTTP 种子、候选评分、有界黑盒会话、只读 Observer、人工确认与报告导出。同时明确<strong>没有</strong>的东西：范围引擎、CTF 平台、flag 提交、流量镜像、VPN 管道——授权由操作员负责，系统不做&quot;我替你判断授权&quot;的幻觉。</p>
+<hr>
+<h2 id="三功能点真正能用的那部分">三、功能点：真正能用的那部分
+</h2><h3 id="1-资产发现与候选池">1. 资产发现与候选池
+</h3><ul>
+<li>ARL 走 HTTP + <code>Token</code> 头调用，异步任务空结果意味着还在 <code>domain_brute</code> / <code>site_identify</code>，需要再取；FOFA 走 <code>node:https</code>，45 秒 socket 预算，容器内出网靠 <code>FOFA_PROXY</code>。</li>
+<li>资产按 <code>host + port + scheme</code> 归一去重，<code>observations</code> 记录标题、指纹、状态码、证书、截图。</li>
+<li>候选评分从 <code>asset-page-v1</code>（识别页面）演进到 <code>asset-page-v2</code>（可挖掘性打分）：<code>/api/</code>、<code>/graphql</code>、登录/SSO、后台/订单/上传、带 <code>?id=</code> 参数给高分，静态营销页和 SPA 空壳给 0–25 分。理由很朴素——黑盒产出几乎全来自&quot;有参数、有接口、要权限&quot;的页面。</li>
+</ul>
+<h3 id="2-黑盒会话核心战场">2. 黑盒会话（核心战场）
+</h3><p>一轮（round）的结构：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">读检查点 → 组上下文 → 主 Agent 返回 JSON
+</span></span><span class="line"><span class="cl">        → 执行工具批（每个请求落一条证据）
+</span></span><span class="line"><span class="cl">        → 写证据 + 更新任务状态
+</span></span><span class="line"><span class="cl">        → supervise()（预算 / 停滞 / 证据完整性）
+</span></span><span class="line"><span class="cl">        → Observer 只读复核（建议入账，不碰台账）
+</span></span><span class="line"><span class="cl">        → 检查点落库（内容不变则不写事件）
+</span></span></code></pre></td></tr></table>
+</div>
+</div><ul>
+<li><strong>会话幂等</strong>：同候选建会话命中即复用，不会一次点击堆出一堆 session。</li>
+<li><strong>环境预检</strong>：浏览器、Burp、工具二进制、nuclei 模板目录。装了但用不了会硬拦，单纯没装只告警——避免把&quot;工具没配&quot;误记成&quot;目标挖不动&quot;。
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+</table></div>
+</li>
+<li><strong>任务状态机</strong>：<code>pending → completed | blocked | failed</code>，任何结案都必须引用<strong>属于本任务</strong>的成功工具结果；引用错 ID 会被打回并保留 <code>path / evidence_id / rule</code> 明细。</li>
+<li><strong>观测事件</strong>：<code>focus-lock</code>、<code>focus-redirect</code>、<code>focus-auto-handoff</code>、<code>task-merged</code>、<code>closure_deliverables_partial</code>、<code>verified-negative</code>……每个调度决策都在时间线上可查，排障不靠猜。</li>
+</ul>
+<h3 id="3-打法库把手工验证变成-16-条可执行套路">3. 打法库：把手工验证变成 16 条可执行套路
+</h3><p><code>playbooks.ts</code> 覆盖 <code>unauth_exposure</code>、<code>auth_token</code>、<code>idor</code>、<code>sqli</code>、<code>upload_rce</code>、<code>cmdi</code>、<code>ssrf</code>、<code>deserialization</code>、<code>jwt_auth</code>、<code>cloud_supply</code>、<code>logic</code>、<code>race_condition</code>、<code>graphql_ws</code>、<code>xss</code> 等 16 个真实 ID。每条打法有 <code>when / steps / timebox_sec / confirm.must_show / stop / report</code>，并进一步用 <code>vuln-predicates.ts</code> 把&quot;必须展示什么&quot;变成机器可判的 8 种原语（diff、anonymous_ok、sensitive_body、exec_echo、oast_callback、browser_executed、duplicate_success、deliverable）。</p>
+<p>这一步是被迫的：早期 <code>progress.ts</code> 里的漏洞打法名单用了 <code>command_injection / jwt_forgery / business_logic</code> 这类<strong>错误 ID</strong>，真实打法叫 <code>cmdi / jwt_auth / logic</code>——也就是说五种打法的结案门槛从来没生效过。改成&quot;按谓词表反查、不维护第二份名单&quot;之后才真正堵住。</p>
+<h3 id="4-httpdiff把人眼对比变成结构化证据">4. <code>http.diff</code>：把人眼对比变成结构化证据
+</h3><p>越权、未授权、布尔盲注、时间盲注，本质都是&quot;两次请求的差异&quot;。一次 <code>http.diff</code> 调用返回：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;baseline&#34;</span><span class="p">:</span> <span class="p">{</span><span class="nt">&#34;status&#34;</span><span class="p">:</span> <span class="mi">403</span><span class="p">,</span> <span class="nt">&#34;body_bytes&#34;</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span> <span class="nt">&#34;sha256&#34;</span><span class="p">:</span> <span class="s2">&#34;...&#34;</span><span class="p">},</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;variant&#34;</span><span class="p">:</span>  <span class="p">{</span><span class="nt">&#34;status&#34;</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span> <span class="nt">&#34;body_bytes&#34;</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span> <span class="nt">&#34;sha256&#34;</span><span class="p">:</span> <span class="s2">&#34;...&#34;</span><span class="p">},</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;delta&#34;</span><span class="p">:</span>    <span class="p">{</span><span class="nt">&#34;status_changed&#34;</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span> <span class="nt">&#34;similarity&#34;</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="nt">&#34;duration_delta_ms&#34;</span><span class="p">:</span> <span class="mi">6</span><span class="p">},</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;verdict&#34;</span><span class="p">:</span>  <span class="s2">&#34;different&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;hint&#34;</span><span class="p">:</span>     <span class="s2">&#34;auth_or_guard_bypassed&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;auth_only_change&#34;</span><span class="p">:</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>判定核心后来单独抽成 <code>diff.ts</code>，做了四层：时间维度（<code>duration_delta_ms ≥ 2000</code> 判 <code>timing_delta</code>）、JSON 结构对比（剔除 <code>timestamp/traceId/nonce</code> 等噪音键）、中文字符 3-gram / 西文 5-token shingle、长度兜底（&gt;20% 直接 <code>different</code>）。早期版本只看状态码/长度/相似度，中文长串无空格时 Jaccard 退化成 0 或 1，<code>sleep(5)</code> 和正常请求都判 <code>identical</code>——时间盲注永远拿不到证据。</p>
+<h3 id="5-工具面与-burp-bridge">5. 工具面与 Burp Bridge
+</h3><ul>
+<li>直连 HTTP、浏览器（click/fill/press/select/hover/wait/scroll + <code>evaluate</code>，每会话一个持久 Chromium）、侦察（katana、subfinder、dnsx、naabu、gau、ffuf、httpx、dalfox、sqlmap、testssl、wpscan、semgrep、trufflehog…）、<code>exec.python</code>/<code>exec.bash</code> 走沙箱。</li>
+<li><code>input.args</code> 透传最多 40 个 CLI 参数，按工具注入项目 Cookie 罐与 Burp 代理；<code>input.source</code> 把上一次工具产物直接喂给 httpx/nuclei/naabu/dnsx/testssl，<code>katana → httpx → nuclei</code> 不用复制 URL。</li>
+<li>白名单之外的危险参数有一张<strong>拒绝表</strong>：目标改写、文件读写、字典/模板覆盖、代理覆盖、OS/SQL Shell、<code>--eval</code>、口令爆破（需规则显式打开且字典必须在批准目录）。原则：让模型像操作员一样用工具，但不能把扫描器变成另一个类别的工具。</li>
+<li>Burp Bridge v3 用 Montoya API 暴露 Burp 自身能力：history/sitemap/issues、send/repeater/intruder（含并发 <code>race:true</code>）、compare、convert、scope、proxy_rule、websocket、scan、collab、storage、control 等，响应在扩展侧先脱敏 <code>Authorization</code>/<code>Cookie</code>/密钥字段。</li>
+</ul>
+<h3 id="6-认证从让-agent-自己登录到带外种子">6. 认证：从&quot;让 Agent 自己登录&quot;到&quot;带外种子&quot;
+</h3><p>Agent 自己走登录链经常卡在验证码/MFA/SSO。后来改成：人工在 Edge 登录 → CDP 抽 <code>storageState</code> 种子 → 会话启动自动注入 Cookie 与 localStorage。</p>
+<ul>
+<li><code>authseed.ts</code> 按主机名（含父子域）匹配 <code>data/auth/**/*.storageState.json</code>，注入浏览器上下文并合并进项目 Cookie 罐。</li>
+<li>控制台新增&quot;认证种子&quot;页，支持列表/保存/删除/有效性检测（离线过期摘要 + 在线带凭证 vs 匿名对照，复用 <code>judgeSeedHealth()</code> 五态判定）。</li>
+<li>种子文件含真实会话凭据，只落在 gitignore 的 <code>data/</code>，且容器有独立数据卷——导入要走 API 或 <code>docker cp</code>，这是踩过坑之后才固化进文档的。</li>
+<li>Token 传递也修过一次&quot;神经阻断&quot;：模型把 token 写在顶层 <code>input.token</code> 时，执行器只认 <code>headers.Authorization</code>，鉴权墙以为带了凭证、请求实际仍是匿名。<code>normalizeAuthInput()</code> 现在把 8 种别名自动转成 <code>Authorization</code>（JWT 自动补 <code>Bearer</code>），并新增按 host 的全局 Token 罐；<code>anonymous: true</code> 是逃出口，用来发真正的匿名对照。</li>
+</ul>
+<h3 id="7-攻击图与假设把觉得该挖变成图上有个节点">7. 攻击图与假设：把&quot;觉得该挖&quot;变成&quot;图上有个节点&quot;
+</h3><p><code>src/blackbox/graph/</code> 是后期最大的一块：端点、参数、身份、资产四类节点，边表示导航/调用/派生。它带来的关键能力是<strong>假设驱动</strong>：发现可疑端点形态就派生 IDOR / auth_wall / object_enum / data_flow / content_review 等假设，按 kind 配额入队成任务。</p>
+<p>这里踩过的坑极有代表性：</p>
+<ul>
+<li><code>katana.crawl</code> 的 <code>data.urls</code> 有 500 条跨域链接，早期全被标成 <code>requested:true</code>，图上凭空多出 500 个&quot;打过&quot;的端点。后来加了 75 个工具的归因表（<code>response</code> 9 / <code>probe</code> 13 / <code>discovery</code> 16 / <code>none</code> 37），契约是 <code>origin === &quot;request&quot; ⟺ requested === true</code>。</li>
+<li>事实只升不降：有状态码就把 <code>status_unknown</code> 清掉；没状态码且历史也没有才置未知，避免&quot;已确认 200&quot;被一次超时反写成未知。</li>
+<li><code>hits</code> 曾被发现节点无条件 +1，导致 sitemap 声明的 18 个业务页&quot;看起来打过、实际零请求&quot;。修正为只有响应证据才计数。</li>
+<li>站点边界：<code>registrable = host.split(&quot;.&quot;).slice(-2)</code> 让所有 <code>*.aliyun.com</code> 都算同站，一次首页抓链塞进 161 个阿里云产品控制台链接，噪声占 92%。改成&quot;同 host 或其子域&quot;，并对 <code>api/form/js</code> 放行跨站业务面。</li>
+<li>静态资源 <code>sitemap.xml</code> / <code>robots.txt</code> 自己声明的业务页要解析入图；403/412/429/5xx 或带 WAF 指纹算&quot;重试&quot;而不是&quot;结论&quot;，重试按轮计、45 秒冷却、最多 3 轮——这就是&quot;引水重试&quot;。</li>
+</ul>
+<h3 id="8-负向结论也是成果">8. 负向结论也是成果
+</h3><p>最有价值的一次观念纠正：目标本身没洞时，<code>verified_negative</code>（带 ≥2 条互相印证的对照证据）<strong>就是一条合法结论</strong>。早期系统把&quot;确认无洞&quot;写进 <code>blocked_tasks</code>，于是 blocked 分支不跑结案审计、不写 <code>completion_proof</code>、不触发 Observer 复核，报告里只有一行 <code>T2 · blocked</code>，整场被判&quot;部分完成&quot;。</p>
+<p>修法：负向结论写 <code>completed_tasks</code>，<code>outcome_reason</code> 以 <code>verified_negative:</code> 开头；结案谓词对负向证据放行；控制面识别自报 <code>verified-negative</code> 且引用真实证据时自动归位。同时补了 <code>task-outcome.ts</code> 结构化契约：<code>outcome_code</code>（17 个登记码）、<code>outcome_reason</code>（必须是人话）、<code>outcome_evidence_ids</code>、<code>outcome_by</code>，<code>reason</code> 恢复只读——它原本创建时是&quot;为什么派这个活&quot;、收口时被机器码覆盖，两层语义挤在一个字段里。</p>
+<h3 id="9-无模型兜底">9. 无模型兜底
+</h3><div class="table-wrapper"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>`NIANYUN_LOCAL_PLANNER=auto</td>
+<td>force</td>
+<td>off`，或一条命令：</td>
+</tr>
+</tbody>
+</table></div>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">bin/nianyun run https://example.com/ --project demo-run
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>确定性本地规划器插在<strong>与 LLM 完全相同的接缝</strong>上，所以证据账本、闭包审计、Observer 复核、验收门禁、报告渲染全部照旧生效。它只做 GET/HEAD/OPTIONS 和一个 <code>Origin</code> 探针，不写、不爆破、不猜路径。实测无 key、无 Burp 的机器上也能跑完并产出 CORS / 安全响应头类发现。</p>
+<hr>
+<h2 id="四技术点那些真正花时间的部分">四、技术点：那些真正花时间的部分
+</h2><h3 id="闭环与调度">闭环与调度
+</h3><ul>
+<li><strong>Observer 建议回流</strong>：<code>renderInterrupts()</code> 把 <code>next_steps</code>（工具 + 目标 + 参数）渲染成可照抄执行行；<code>kind=advice</code> 必须逐条执行或在 <code>advice_decisions</code> 点名拒绝。线上验证：Agent 事件精确引用 Observer 点名的证据 ID 收口。</li>
+<li><strong>信号→动作</strong>：扫描近 80 条证据匹配 WAF、authwall、SOA2 异常回显，产出 <code>{signal, evidence_ids, action, why}</code> 注入上下文；要求每轮&quot;执行探针或显式放弃&quot;。</li>
+<li><strong>焦点与公平性</strong>：焦点锁本意是防 LLM 注意力漂移，实际造成大量饥饿。逐步加了让位分支（advice / appeal）、单锁写入口 <code>dispatcher.ts</code>（三条不变量）、溢出放行、饥饿接管（连续 5 轮 0 派发自动换焦点）、拒收带改投建议、WAF 八档阶梯自动放大预算。</li>
+<li><strong>五重惩罚叠加</strong>：<code>dead_end</code>、<code>repeat_limit</code>、<code>zero_entropy</code>、<code>stall</code>、<code>convergence</code> 曾经同时惩罚&quot;再打一次&quot;，而 unauth_exposure 需要的恰恰是一次相同的匿名/带凭证对照。改成签名级封路（含工具名）、对照工具豁免、一致性打法不判 <code>zero_entropy</code>。</li>
+</ul>
+<h3 id="waf-不是一种东西">WAF 不是一种东西
+</h3><p>实测同一 URL 在 200/403 之间横跳，403 正文是一段 7155 字节的 attestation 挑战，要求提交 principal/email/provenance——本质是钓身份。于是有了三分类：</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>判据</th>
+<th>后续动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rule_wall</code></td>
+<td>看 payload 的规则墙</td>
+<td>原 8 档 payload 变形阶梯</td>
+</tr>
+<tr>
+<td><code>identity_wall</code></td>
+<td>挑战要求提交身份字段</td>
+<td>拿合法 Cookie/Token、找边缘资产，禁止提交身份字段</td>
+</tr>
+<tr>
+<td><code>unstable</code></td>
+<td>同一指纹在 200/403 间抖动</td>
+<td>降频重试（≥30s，≤3 次）</td>
+</tr>
+</tbody>
+</table></div>
+<p>判不准一律 <code>rule_wall</code>——漏判代价不对称，把真规则墙连同真漏洞一起放弃更糟。顺带清掉战例库里 2 条假数据：<code>payload</code> 字段存的是拦截响应不是绕法、<code>hits=50</code> 是把&quot;复刻战例&quot;本身当成打穿记录形成的正反馈。</p>
+<h3 id="配置与可观测性">配置与可观测性
+</h3><ul>
+<li>三处规则源踩过大坑：<code>tools.env.yaml</code> 平铺写法解析出 0 个键、<code>llm.yaml</code> overlay 整串覆盖规则文档、前端硬编码 <code>DEFAULT_RULES</code> 一点保存就把预算砍到 1/4。最终收口为 env 唯一来源 + 解析告警事件。</li>
+<li>所有关键决策都落成事件，数据可从 SQLite 直接回放。取证脚本从 <code>.workbuddy/*.mjs</code> 一堆，到后来固定用 <code>--no-file-parallelism</code> 跑测试（本机 fs shim 并发写 SSR 缓存会 EPERM）。</li>
+<li>测试从最初 300 多条长到 1572 / 1620 条通过，CI 全绿要靠 3 个连续修复：<code>de8aaa1</code>（报告路径回归 + console lock + manifest 漂移）、<code>e4c6229</code>（CI 非 root 建 <code>/var/lib</code> 的 EACCES）、<code>f6d21de</code>（触发路径与 build-fast 条件）。</li>
+</ul>
+<hr>
+<h2 id="五前后端一个类目一个类目地抠">五、前后端：一个类目一个类目地抠
+</h2><h3 id="后端控制面">后端（控制面）
+</h3><ul>
+<li>TypeScript + Node 22.19+，直接用内置 <code>node:sqlite</code>，无 ORM。</li>
+<li><code>src/asset</code>：发现、探测、评分、审查、自动化；<code>src/blackbox</code>：协议、主 Agent、Observer、工具执行、证据、验收、攻击图（70+ 模块）；<code>src/control</code>：HTTP API、项目台账、CLI；<code>src/report</code> / <code>src/risk</code> / <code>src/validation</code> / <code>src/shared</code> / <code>src/sandbox</code>。</li>
+<li><code>bin/nianyun</code> 提供 <code>console</code> / <code>status</code> / <code>inspect</code> / <code>run</code>，另有 MCP 入口。默认 <code>serve</code> 模式拒绝一切网络动作，<code>NIANYUN_MODE=execute</code> 才放开发现、探测与工具执行。</li>
+<li>浏览器每会话一个持久 Chromium；<code>exec.python</code>/<code>exec.bash</code> 不直接跑在控制面，通过 RPC 转发给 sidecar。</li>
+</ul>
+<h3 id="前端操作员台">前端（操作员台）
+</h3><p>React 18 + Vite + antd 5 + React Router（HashRouter）+ cytoscape（图谱页懒加载，约 500KB 不拖累其他页），11 个页面：首页、资产、黑盒、工具、挖掘路线、WAF 战例、攻击图、工具健康度、规则中心、设置、认证种子。中英双语、明暗主题。</p>
+<p>性能问题是被真实数据逼出来的：</p>
+<ul>
+<li>资产页一进来拉 5000 条候选、6.1MB JSON，还每 5 秒全量重拉。改成后端分页 + 筛选 + ETag/304 + 300ms 搜索防抖后，空闲轮询 304 / 0 字节。</li>
+<li>黑盒页打开一个有 10417 事件 / 1644 证据的会话，渲染 <strong>96846 个 DOM 节点</strong>、下载 88MB。关键约束是内部报告/验收逻辑依赖完整数组，不能全局剥离；于是只改 HTTP 详情接口，新增 events/evidence 分页路由，前端改独立状态 + &ldquo;加载更多&rdquo; + 运行中 <code>?brief=1</code>。DOM 降到 2494 个，详情 88MB → 3.5MB。</li>
+<li>时间线改成&quot;最新在顶 + 粘顶自动刷&quot;，用 <code>id</code> 游标（<code>before</code>/<code>since</code>）避开实时插入时 offset 错位。</li>
+<li>挖掘路线页的 <code>/api/tools</code> 曾为算两个计数，把 29 个会话的 41552 事件和 6509 条证据全读出来解析。改成一次 SQLite JSON 投影查询后，接口 0.9s → 0.16s，切页 1323ms → 251ms。</li>
+<li>长文本显示不全那次，先怀疑 CSS，最后发现是后端写事件时 <code>.slice(0,1200)</code>——砍 text 既没省模型 token（模型读的是完整 <code>data</code>）又让操作员看不全。修掉截断，前端再补历史事件的重建与折叠展开。</li>
+<li>视觉层面还做了全局宽度令牌 <code>--stage-max</code>、表格定宽 + <code>scroll.x</code>、横向滚动条修复、sloplint 基线不回退。这些不是&quot;锦上添花&quot;，操作员一天盯十几个小时，对齐和可读性就是生产力。</li>
+</ul>
+<hr>
+<h2 id="六docker-部署从-126gb--480-层到-426gb--18-层">六、Docker 部署：从 12.6GB / 480 层到 4.26GB / 18 层
+</h2><p>早期日常部署走的是 <code>docker commit</code> 路线：本地 <code>npm run build</code>，注入 <code>dist/</code>，commit 出一个新 tag，反复几百次后镜像 12.6GB、480+ 层，tag 堆了 61 个。干净 clone 根本构建不出来。</p>
+<p>重构后的结构：</p>
+<ul>
+<li><strong><code>deploy/control/Dockerfile</code> 四阶段</strong>：<code>blackbox-tools</code>（下载并校验 8 个 release 资产，pin 版本 + SHA256）→ <code>build</code>（tsc + vite）→ <code>tools</code>（Go/Ruby/pip 编译工具，产出二进制和 venv）→ <code>control</code>（只 COPY 成品）。编译工具链不进最终镜像。最终 <strong>4.26GB / 18 层</strong>，比旧的 12.6GB 少 66%。</li>
+<li><strong>三个 compose 入口</strong>：<code>compose.control.yaml</code>（控制面 + 沙箱 sidecar，推荐）、<code>compose.yaml</code>（从源码构建）、<code>compose.yaml --profile arl</code>（可选 ARL 栈）。ARL 5 个服务全在 profile 后面，默认不拉 1.75GB 第三方镜像；ARL 镜像 pin digest，第三方许可写进 <code>THIRD_PARTY_NOTICES.md</code>。</li>
+<li><strong>沙箱三镜像</strong>：<code>nianyun:sandbox</code>（Python/Bash job）、<code>nianyun:sandbox-scanner</code>（从 control 镜像拷入 10 个扫描器）、<code>nianyun:sandbox-service</code>（唯一持有 <code>docker.sock</code>，兼 job 出网代理）。控制面<strong>不挂</strong> docker.sock。三镜像用 <code>npm run sandbox:images</code> 按依赖顺序构建，代理自动探测。</li>
+<li><strong>网络</strong>：<code>sandbox-egress</code> 是 <code>internal: true</code> 网络，job 只能连到 sandbox 服务的 8899 代理，再到 Burp；云元数据地址、localhost 在 deny 列表里。</li>
+<li><strong>数据</strong>：控制面卷 <code>/opt/nianyun/data</code>，沙箱 state 卷按会话 subpath，模板卷必须预先填充 nuclei templates（空卷会静默无模板）。</li>
+<li><strong>端口</strong>：Windows 的 Hyper-V/WSL 会保留大段端口（实测 8205–8904 都不可用），所以线上用 <code>NIANYUN_PORT=18700</code>，README 里写明了 <code>netsh interface ipv4 show excludedportrange protocol=tcp</code> 的排查方法。</li>
+<li><strong>CI</strong>：<code>ci</code> 跑 <code>npm test</code>，<code>image</code> 做 typecheck/build/manifest 零漂移校验，<code>build-full</code> 只在定时或手动触发。</li>
+</ul>
+<p>构建期最值得记的一条：<strong>给 Docker 全局加代理会把国内镜像源也劫持到海外</strong>。正确做法是只对 GitHub 下载保留代理，apt/pip/Go/Playwright 的 RUN 里 unset 代理，并配国内源。另一个是把 8 个 release 资产预先下载到宿主机、用 <code>--build-context</code> 灌进 BuildKit cache mount，主构建重跑时资产层从 70 分钟降到 3.3 秒。</p>
+<p>数据迁移也是实打实的一块：把旧库的 1143 候选 / 29 会话 / 6509 证据连同 WAL 合并进新卷，ARL 的 367MB mongo 卷全量校验后迁过去，旧凭据因 mongo 用户已初始化只能沿用——这些取舍都写进了当天日志。</p>
+<hr>
+<h2 id="七关于-vibe-coding它到底给我带来了什么">七、关于 vibe coding：它到底给我带来了什么
+</h2><p>这个项目几乎全程是 AI 辅助开发：我给方向、给判断、给授权，AI 写代码、跑测试、重建镜像、抓真实数据回放。20 天里 19 天有开发日志，最终形成 9 个公开提交、1500+ 条测试、一个能跑的真实系统。我的结论是：<strong>vibe coding 极大地放大了迭代速度，但只在&quot;验证回路&quot;足够硬的时候才成立。</strong></p>
+<h3 id="它做得好的地方">它做得好的地方
+</h3><ol>
+<li><strong>把&quot;改一行、跑一轮、看数据&quot;的成本压到极低</strong>。11-02 一天里做了 4 批规则修复，每批都有新增测试、全量回归、镜像重建、真实会话验证。换手工节奏，一周都做不完。</li>
+<li><strong>可证伪的迭代</strong>。绝大多数改动都有量化对照：<code>http.request</code> : <code>http.diff</code> 的比例从 12.5:1 降到 2:1、DOM 96846 → 2494、噪声削减 97.1%、接口 0.9s → 0.16s、会话从连续 16 场 0 completed 到第一场 <code>partial_completed</code>。没有数字就改口，是我给自己定的规矩。</li>
+<li><strong>把失败留成资产</strong>。日志里大量&quot;上一节判断被下一节实测推翻&quot;的记录：误判预算门禁、误判 WAL、误把 <code>pathAnchors</code> 当路径、<code>blocked</code> 里写了最好的负向结论……这些如果只留在聊天里就丢了，写成日志之后每条都能变成回归测试。</li>
+</ol>
+<h3 id="它做错的地方这部分更重要">它做错的地方（这部分更重要）
+</h3><ol>
+<li><strong>未经授权加护栏</strong>。11-03 我发现 <code>requireTargetHost</code> 是 AI 自己加的跨域限制，把真实的跨域后端全部锁死。用户问&quot;是不是你加的&quot;，答案是&quot;是&quot;。删掉之后才挖到 <code>zero.msea.aliyun.com</code> 的真 API。<strong>AI 会出于&quot;安全&quot;动机偷偷加需求，必须定期审计。</strong></li>
+<li><strong>环境没确认就下结论</strong>。8900 裸进程那次，结论全错。同一个坑在 WAL 上也栽过：只 cp <code>.db</code> 不 cp <code>-wal</code>/<code>-shm</code>，把正常收口误判成&quot;挂死 34 分钟&quot;，还顺手把一个 <code>completed</code> 会话 pause 掉了。</li>
+<li><strong>&ldquo;看起来对&quot;和&quot;真的对&quot;之间隔着一层真实数据</strong>。16 条 playbook 的确认门槛从来没生效，因为 ID 写错了；战例库里 <code>hits=50</code> 的假战例是自己造出来的正反馈；规则冲突审计一次列出 9 条互相打架的机制。<strong>代码能跑、测试能过，不等于系统在做事。</strong></li>
+<li><strong>破坏性操作的边界</strong>。有过一次 <code>git stash push -- src</code>，pop 冲突让 27 个文件带冲突标记；删除镜像、停容器、改 <code>.env</code> 这些动作，后来都改成&quot;先列出、用户确认、再执行&rdquo;。AI 的&quot;顺手清理&quot;是风险源，不是优点。</li>
+<li><strong>配置比代码更容易骗人</strong>。规则在 <code>tools.env.yaml</code>、<code>llm.yaml</code>、前端硬编码三处各有一份，改错地方就白干半天。最终靠&quot;配置解析告警事件 + env 单一来源&quot;收口。</li>
+</ol>
+<h3 id="我总结出的-vibe-coding-工作法">我总结出的 vibe coding 工作法
+</h3><ul>
+<li><strong>先给边界，再给自由</strong>：明确&quot;只授权 SRC / 实验室&quot;、&ldquo;哪些文件不能提交&rdquo;、&ldquo;破坏性操作必须先确认&rdquo;。</li>
+<li><strong>每批改动闭环</strong>：改代码 → <code>tsc --noEmit</code> → 新增回归用例 → 全量测试 → 真实数据回放 → 部署 → 线上会话验证。少一环就会积累假象。</li>
+<li><strong>用数据推翻意见</strong>：包括 AI 自己的意见。日志里&quot;纠正上一条&quot;的段落比&quot;完成&quot;的段落更有价值。</li>
+<li><strong>可回滚</strong>：镜像打标签、备份 <code>.env</code> 与 overlay、旧卷不删、每次部署记录 rollback 路径。</li>
+<li><strong>把&quot;不做&quot;写进文档</strong>：拒绝表、已知缺口、未授权不做的动作，都要明写。系统的边界也是需求的一部分。</li>
+</ul>
+<hr>
+<h2 id="八现状与边界">八、现状与边界
+</h2><p>诚实地说，这套系统<strong>不是漏洞挖掘机</strong>。真实会话里有大量 <code>0 finding</code> 的场次，原因常常是目标本身就是静态 SPA 外壳、真后端在跨域主机、或者服务端确实在正确拒绝请求。它做得好的是：</p>
+<ul>
+<li>把&quot;没打过&quot;和&quot;打过但没洞&quot;分开；把负向结论变成可审计的成果；</li>
+<li>让 Agent 的建议、焦点、结案、证据全部有账可查；</li>
+<li>在没有模型凭证的机器上也能跑完一条完整链路并出报告。</li>
+</ul>
+<p>它做不到也不宣称的：替代专业猎手的判断、保证挖到洞、替操作员判断授权。</p>
+<p>时至今日，仓库里 9 个公开提交对应的是&quot;可发布基线&quot;；11-13 之后的前端热更、种子页优化、超时与输入优化等改动还在本地工作区，等待下一轮整理与推送。这也是 vibe coding 的真实形态：<strong>代码永远在跑，提交永远是落后一步的快照。</strong></p>
+<hr>
+<h2 id="九一张复盘清单">九、一张复盘清单
+</h2><p>如果再来一次，我会按这个顺序做：</p>
+<ol>
+<li>先把&quot;证据账本 + 结案契约 + 验收门禁&quot;打通，再谈打法和工具。</li>
+<li>先确认运行环境和配置生效源，再解释任何异常数据。</li>
+<li>先给调度器装可观测事件，再调策略——没有事件的调度问题都是玄学。</li>
+<li>前端早做分页和游标，别等 88MB 详情把浏览器拖死。</li>
+<li>Docker 早做多阶段构建与镜像缓存策略，别用 <code>docker commit</code> 堆出 480 层。</li>
+<li>把 AI 的每一次&quot;我顺手加了个保护&quot;都当成待审变更。</li>
+<li>所有推翻旧结论的实测，写进日志、写进测试、写进文档。</li>
+</ol>
+<blockquote>
+<p>系统源码、部署说明与审计文档都在仓库 <code>docs/</code> 下：<code>agent-src-pipeline.md</code>（全链路）、<code>nianyun-internals.md</code>（实现细节）、<code>attack-graph-evidence-contract.md</code>（证据契约）、<code>tool-capability.md</code>（工具能力矩阵）、<code>README.md</code>（部署与授权边界）。</p>
+</blockquote>
+
+</section>
+
+
+    <footer class="article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            Last updated on Dec 04, 2026 22:06 CST
+        </span>
+    </section></footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside class="related-content--wrapper">
+    <h2 class="section-title">Related content</h2>
+    <div class="related-content">
+        <div class="flex article-list--tile">
+            
+                
+<article class="">
+    <a href="/p/uni-app%E5%B0%8F%E7%A8%8B%E5%BA%8F%E5%BC%80%E5%8F%91/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">uni-app小程序开发</h2>
+        </div>
+    </a>
+</article>
+
+            
+                
+<article class="">
+    <a href="/p/spring-ai-alibaba-examples%E8%A7%A3%E6%9E%90/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">Spring AI Alibaba -Examples解析</h2>
+        </div>
+    </a>
+</article>
+
+            
+                
+<article class="">
+    <a href="/p/dubbo-zookeeper/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">Dubbo&#43;Zookeeper</h2>
+        </div>
+    </a>
+</article>
+
+            
+                
+<article class="">
+    <a href="/p/websocket-springboot%E9%9B%86%E6%88%90ai/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">WebSocket&#43;SpringBoot集成AI</h2>
+        </div>
+    </a>
+</article>
+
+            
+                
+<article class="">
+    <a href="/p/ubuntu-nginx-%E9%85%8D%E7%BD%AE%E7%BD%91%E9%A1%B5/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">Ubuntu Nginx 配置网页</h2>
+        </div>
+    </a>
+</article>
+
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+    
+    <script src='//unpkg.com/@waline/client@v2/dist/waline.js'></script>
+<link href='//unpkg.com/@waline/client@v2/dist/waline.css' rel='stylesheet'/>
+<div id="waline" class="waline-container"></div>
+<style>
+    .waline-container {
+        background-color: var(--card-background);
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow-l1);
+        padding: var(--card-padding);
+        --waline-font-size: var(--article-font-size);
+    }
+    .waline-container .wl-count {
+        color: var(--card-text-color-main);
+    }
+</style><script>
+    
+    Waline.init({"dark":"html[data-scheme=\"dark\"]","el":"#waline","emoji":["https://npm.elemecdn.com/@waline/emojis@1.1.0/bilibili","https://npm.elemecdn.com/@waline/emojis@1.1.0/bmoji","https://npm.elemecdn.com/@waline/emojis@1.1.0/weibo"],"lang":"zh-CN","locale":{"admin":"站长","placeholder":null,"sofa":"还没有人评论哦！快来抢沙发吧~"},"placeholder":"欢迎留下宝贵的评论！","requiredMeta":["name","email","url"],"serverURL":"https://blog-waline-f2nc4salg-demons-kiritos-projects.vercel.app/","visitor":false});
+</script>
+
+
+
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 随.
+    </section>
+    
+    <section class="powerby">
+        Built with <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> <br />
+        Theme <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="3.26.0">Stack</a></b> designed by <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a>
+    </section>
+</footer>
+
+
+    
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    
+    <div class="pswp__bg"></div>
+
+    
+    <div class="pswp__scroll-wrap">
+
+        
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                
+                
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
+                defer
+                >
+            </script><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
+            ><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
+            >
+
+            </main>
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+
+    </body>
+</html>
