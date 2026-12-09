@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>笔记 on 念云的博客</title>
+        <link>https://demonskirito.github.io/tags/%E7%AC%94%E8%AE%B0/</link>
+        <description>Recent content in 笔记 on 念云的博客</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <copyright>随.</copyright>
+        <lastBuildDate>Wed, 09 Dec 2026 14:36:35 +0800</lastBuildDate><atom:link href="https://demonskirito.github.io/tags/%E7%AC%94%E8%AE%B0/index.xml" rel="self" type="application/rss+xml" /><item>
+        <title>verification-code-provider-notes</title>
+        <link>https://demonskirito.github.io/p/verification-code-provider-notes/</link>
+        <pubDate>Wed, 09 Dec 2026 14:36:35 +0800</pubDate>
+        
+        <guid>https://demonskirito.github.io/p/verification-code-provider-notes/</guid>
+        <description>&lt;h1 id=&#34;登录系统验证码发送平台选型笔记&#34;&gt;登录系统验证码发送平台选型笔记
+&lt;/h1&gt;&lt;p&gt;做登录系统，邮箱验证码和手机号验证码是最常见的两条验证通道。选型时最容易卡住的不是技术，而是&amp;quot;备案&amp;quot;这件事。这篇笔记把免备案的可用方案整理成一张清单，供快速决策。&lt;/p&gt;
+&lt;h2 id=&#34;一句话结论&#34;&gt;一句话结论
+&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;邮箱验证码&lt;/strong&gt;：天生零备案门槛，随便挑一家 SMTP / API 服务就能跑。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;短信验证码&lt;/strong&gt;：国内正规通道绕不开签名与模板报备；真正免报备的方案只有海外平台。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;一邮箱验证码零备案直接开干&#34;&gt;一、邮箱验证码：零备案，直接开干
+&lt;/h2&gt;&lt;p&gt;邮件这边不存在短信那种签名报备流程，只要能证明&amp;quot;这个发信域名是你的&amp;quot;即可（SPF / DKIM 验证），个人也能申请。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;平台&lt;/th&gt;
+&lt;th&gt;免费额度&lt;/th&gt;
+&lt;th&gt;参考单价&lt;/th&gt;
+&lt;th&gt;特点&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;QQ / 163 邮箱 SMTP&lt;/td&gt;
+&lt;td&gt;无明确额度，够个人用&lt;/td&gt;
+&lt;td&gt;0 元&lt;/td&gt;
+&lt;td&gt;开启 SMTP 拿授权码即用，日发几百封以内最省事&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Resend&lt;/td&gt;
+&lt;td&gt;3000 封/月&lt;/td&gt;
+&lt;td&gt;按量计费&lt;/td&gt;
+&lt;td&gt;开发者体验最好，API 极简，适合快速集成&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Amazon SES&lt;/td&gt;
+&lt;td&gt;有沙箱额度&lt;/td&gt;
+&lt;td&gt;约 $0.10 / 千封&lt;/td&gt;
+&lt;td&gt;单价最低，需申请出沙箱&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;SendGrid&lt;/td&gt;
+&lt;td&gt;100 封/天&lt;/td&gt;
+&lt;td&gt;按量计费&lt;/td&gt;
+&lt;td&gt;生态成熟，文档全&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;腾讯云 SES / 阿里云邮件推送&lt;/td&gt;
+&lt;td&gt;有免费额度&lt;/td&gt;
+&lt;td&gt;国内单价低&lt;/td&gt;
+&lt;td&gt;国内送达率最高，需验证域名 + 实名，但≠短信签名报备&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;blockquote&gt;
+&lt;p&gt;价格与额度为写作时参考值，实际以各家官网为准。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;国内用户占比高、对送达率敏感的场景，优先腾讯云 SES 或阿里云邮件推送；个人项目想最小成本跑通，QQ SMTP 是最短路径。&lt;/p&gt;
+&lt;h2 id=&#34;二短信验证码免备案只能走海外&#34;&gt;二、短信验证码：免备案只能走海外
+&lt;/h2&gt;&lt;p&gt;国内三大运营商通道的短信签名和模板必须报备，这是硬性要求，没有&amp;quot;绕过&amp;quot;一说。如果需求里明确写了&amp;quot;不备案&amp;quot;，那实际可选范围就是海外短信平台。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;平台&lt;/th&gt;
+&lt;th&gt;参考单价&lt;/th&gt;
+&lt;th&gt;特点&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Twilio&lt;/td&gt;
+&lt;td&gt;约 $0.0075 / 条起&lt;/td&gt;
+&lt;td&gt;最成熟，国内号码可达，文档和 SDK 齐全&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Vonage (Nexmo)&lt;/td&gt;
+&lt;td&gt;略低于 Twilio&lt;/td&gt;
+&lt;td&gt;定位类似，多通道冗余&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;阿里云国际站 / 腾讯云国际站短信&lt;/td&gt;
+&lt;td&gt;按国际站计费&lt;/td&gt;
+&lt;td&gt;走国际站规则，无需国内签名报备&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;MessageBird / Infobip&lt;/td&gt;
+&lt;td&gt;企业级报价&lt;/td&gt;
+&lt;td&gt;适合大规模、多区域冗余&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;如果是国内个人开发者、用户全是国内号码，且能接受 1-2 天审核，那么&amp;quot;实名 + 申请短信签名&amp;quot;其实是综合体验最好的正规路径，不算特别麻烦。&lt;/p&gt;
+&lt;h2 id=&#34;三选型速查&#34;&gt;三、选型速查
+&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;个人项目 / 先跑通流程&lt;/strong&gt;：QQ SMTP（邮件） + Twilio（短信）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;国内用户为主 / 量较大&lt;/strong&gt;：Amazon SES 或 腾讯云 SES（邮件） + 阿里云短信（走实名签名）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;全海外用户&lt;/strong&gt;：Resend（邮件） + Twilio（短信）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;四集成时的两个提醒&#34;&gt;四、集成时的两个提醒
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;验证码本身要做频率限制和过期时间，平台只负责&amp;quot;发得出去&amp;quot;，防刷是业务层的事。&lt;/li&gt;
+&lt;li&gt;发信域名尽早配好 SPF / DKIM，否则进垃圾箱的概率会明显上升，尤其国内邮箱。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&#34;结尾&#34;&gt;结尾
+&lt;/h2&gt;&lt;p&gt;验证码平台的选择，本质是&amp;quot;用户在哪、量有多大、能不能接受审核&amp;quot;三个变量的组合。把这三个变量定下来，选型基本就是查表题。&lt;/p&gt;
+</description>
+        </item>
+        
+    </channel>
+</rss>
